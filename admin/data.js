@@ -274,13 +274,41 @@
     return st.punches.filter(p => p.in.slice(0, 10) >= wk).reduce((a, p) => a + ((p.out ? new Date(p.out) : new Date()) - new Date(p.in)) / 3600000, 0);
   }
 
+
+  /* ---------- v4: kiosk settings, QR, health check, parent notifications ---------- */
+  function upgrade4(s) {
+    if (s.v4) return s;
+    s.settings.ownerPin = s.settings.ownerPin || '0000';
+    s.settings.kiosk = Object.assign({
+      qr: true, pinLen: 4, health: true, notify: true, requireId: true, askPickup: true, lockTries: 5, lockSecs: 60,
+      questions: [
+        { id: 'q1', es: '¿Tuvo fiebre en las últimas 24 horas?', en: 'Fever in the last 24 hours?', flag: true },
+        { id: 'q2', es: '¿Tomó medicina hoy?', en: 'Any medicine today?', flag: true },
+        { id: 'q3', es: '¿Vómito o diarrea en las últimas 24 horas?', en: 'Vomiting or diarrhea in the last 24 hours?', flag: true },
+        { id: 'q4', es: '¿Durmió mal anoche?', en: 'Slept poorly last night?', flag: false }
+      ]
+    }, s.settings.kiosk || {});
+    const kt = { f1: 'k-garcia-Q7m2Lx9p', f2: 'k-smith-B4t8Wc2r', f3: 'k-lopez-N9d3Hy6v', f4: 'k-johnson-T2f5Jq8s' };
+    s.families.forEach(f => { if (!f.kioskToken) f.kioskToken = kt[f.id] || token(); if (f.notify === undefined) f.notify = true; });
+    s.notifs = s.notifs || [];
+    s.v4 = true;
+    return s;
+  }
+  function notifyFamily(s, famId, es, en) {
+    const f = s.families.find(x => x.id === famId);
+    if (!f || !s.settings.kiosk || !s.settings.kiosk.notify || f.notify === false) return;
+    s.notifs.push({ id: uid(), familyId: famId, at: new Date().toISOString(), es, en, read: false });
+    if (s.notifs.length > 400) s.notifs = s.notifs.slice(-300);
+  }
+
   function load() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     if (!s || s.v !== 1) { s = seed(); }
-    const fresh = !s.billing || !s.v3;
+    const fresh = !s.billing || !s.v3 || !s.v4;
     upgrade(s);
     upgrade3(s);
+    upgrade4(s);
     if (fresh) save(s);
     // pull requests sent from the public website form on this device
     try {
@@ -296,5 +324,5 @@
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }
   function reset() { try { localStorage.removeItem(KEY); } catch (e) { } }
 
-  window.LFC = { load, save, reset, uid, iso, addDays, weekStart, familyKids, balanceOf, weekCharges, chargeWeek, processingFee, latePickups, overdue, token, descOf, ALLERGENS, forecast, menuConflicts, hoursThisWeek };
+  window.LFC = { load, save, reset, uid, iso, addDays, weekStart, familyKids, balanceOf, weekCharges, chargeWeek, processingFee, latePickups, overdue, token, descOf, notifyFamily, ALLERGENS, forecast, menuConflicts, hoursThisWeek };
 })();

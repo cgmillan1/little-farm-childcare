@@ -114,8 +114,16 @@
   const todayRec = (kidId) => S.attendance.filter(a => a.kidId === kidId && a.date === todayStr()).slice(-1)[0];
   const isHere = (kidId) => { const r = todayRec(kidId); return !!(r && r.in && !r.out); };
 
-  function checkIn(kidId, by) { S.attendance.push({ id: LFC.uid(), kidId, date: todayStr(), in: new Date().toISOString(), inBy: by, out: null, outBy: null }); persist(); }
-  function checkOut(kidId, by) { const r = todayRec(kidId); if (r && !r.out) { r.out = new Date().toISOString(); r.outBy = by; persist(); } }
+  function checkIn(kidId, by, extra) {
+    const now = new Date(); S.attendance.push(Object.assign({ id: LFC.uid(), kidId, date: todayStr(), in: now.toISOString(), inBy: by, out: null, outBy: null }, extra || {}));
+    const k = S.kids.find(x => x.id === kidId); if (k) { const hh = now.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }), he = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); LFC.notifyFamily(S, k.familyId, k.first + ' llegó a las ' + hh, k.first + ' arrived at ' + he); }
+    persist();
+  }
+  function checkOut(kidId, by, extra) {
+    const r = todayRec(kidId); if (!r || r.out) return; const now = new Date(); r.out = now.toISOString(); r.outBy = by; Object.assign(r, extra || {});
+    const k = S.kids.find(x => x.id === kidId); if (k) { const hh = now.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }), he = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); const who = String(by || '').replace(/ \(.*\)$/, ''); LFC.notifyFamily(S, k.familyId, k.first + ' salió a las ' + hh + (who ? ' con ' + who : ''), k.first + ' left at ' + he + (who ? ' with ' + who : '')); }
+    persist();
+  }
 
   function alerts() {
     const out = [];
@@ -161,7 +169,7 @@
   }
   LFCX._ctx = () => ctx();
   function ctx() {
-    return { S, T, t, lang, esc, money, fmtDate, fmtTime, ageOf, daysTo, kidName, todayStr, persist, toast, render, openKid, openFamily, $, isHere, todayRec, checkIn, checkOut, alerts, tint, activeKids, todayNotices, go: (id) => { tab = id; history.replaceState(null, '', '#' + id); render(true); window.scrollTo(0, 0); } };
+    return { get S() { return S; }, T, t, get lang() { return lang; }, setLang: (l) => { lang = l; }, adminLangSave: () => { adminLang = lang; }, adminLangRestore: () => { if (adminLang) lang = adminLang; }, esc, money, fmtDate, fmtTime, ageOf, daysTo, kidName, todayStr, persist, toast, render, openKid, openFamily, $, isHere, todayRec, checkIn, checkOut, alerts, tint, activeKids, todayNotices, go: (id) => { tab = id; history.replaceState(null, '', '#' + id); render(true); window.scrollTo(0, 0); } };
   }
 
   /* ---------- views ---------- */
@@ -374,7 +382,7 @@
       pickups: [{ name: '', rel: '', phone: '' }], emergency: { name: '', phone: '', address: '' }, outOfArea: { name: '', phone: '' }, vaccine: { status: 'missing', expires: '' }, agreementSigned: null }
       : JSON.parse(JSON.stringify(S.kids.find(x => x.id === id)));
     const fam = S.families.find(f => f.id === k.familyId) || { name: '', phone: '', email: '', pin: String(Math.floor(1000 + Math.random() * 9000)) };
-    const pickupRow = (p, i) => `<div class="fgrid" data-pick="${i}"><label class="f">${t('name')}<input class="in" name="pn" value="${esc(p.name)}"></label><label class="f">${t('rel')}<input class="in" name="pr" value="${esc(p.rel)}"></label><label class="f">${t('phone')}<input class="in" name="pp" type="tel" value="${esc(p.phone)}"></label></div>`;
+    const pickupRow = (p, i) => LFCX.pickRow(ctx(), p, i);
     $('#dlg-body').innerHTML = `<form id="kidform" method="dialog">
       <div class="row between" style="margin-bottom:12px"><h2>${t('profile')}</h2><button type="button" class="btn small" data-act="close">${t('cancel')}</button></div>
       <fieldset><legend>${t('child')}</legend><div class="fgrid">
@@ -421,7 +429,7 @@
       const f = new FormData(form);
       k.first = f.get('first').trim(); k.last = f.get('last').trim(); k.dob = f.get('dob'); k.group = f.get('group');
       k.allergies = f.get('allergies').trim(); k.potty = !!f.get('potty'); k.notes = f.get('notes').trim(); k.plan = f.get('plan'); k.photoOk = !!f.get('photoOk'); k.allergens = f.getAll('alg'); k.schedule = { days: f.getAll('sday').map(Number), in: f.get('sin') || '08:00', out: f.get('sout') || '17:30' };
-      k.pickups = [...form.querySelectorAll('[data-pick]')].map(r => ({ name: r.querySelector('[name=pn]').value.trim(), rel: r.querySelector('[name=pr]').value.trim(), phone: r.querySelector('[name=pp]').value.trim() })).filter(p => p.name);
+      k.pickups = [...form.querySelectorAll('[data-pick]')].map(r => ({ name: r.querySelector('[name=pn]').value.trim(), rel: r.querySelector('[name=pr]').value.trim(), phone: r.querySelector('[name=pp]').value.trim(), photo: (r.querySelector('[name=pph]') || {}).value || '' })).filter(p => p.name);
       k.emergency = { name: f.get('ename').trim(), phone: f.get('ephone').trim(), address: f.get('eaddr').trim() };
       k.outOfArea = { name: f.get('oname').trim(), phone: f.get('ophone').trim() };
       k.medicalPermission = !!f.get('medical');
@@ -471,7 +479,7 @@
     else if (a === 'kid') openKid(v);
     else if (a === 'addkid') openKid(null);
     else if (a === 'close') $('#dlg').close();
-    else if (a === 'addpick') { const box = $('#picks'); const i = box.children.length; box.insertAdjacentHTML('beforeend', `<div class="fgrid" data-pick="${i}"><label class="f">${t('name')}<input class="in" name="pn"></label><label class="f">${t('rel')}<input class="in" name="pr"></label><label class="f">${t('phone')}<input class="in" name="pp" type="tel"></label></div>`); }
+    else if (a === 'addpick') { const box = $('#picks'); const i = box.children.length; box.insertAdjacentHTML('beforeend', LFCX.pickRow(ctx(), { name: '', rel: '', phone: '' }, i)); }
     else if (a === 'unenroll') { const k = S.kids.find(x => x.id === v); if (k) { k.active = false; persist(); } $('#dlg').close(); render(); }
     else if (a === 'tokid') {
       const l = S.leads.find(x => x.id === v); if (!l) return;

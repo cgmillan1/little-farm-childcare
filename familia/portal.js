@@ -28,7 +28,7 @@
       nTitle: 'Avisar a Little Farm', kid: 'Niño', type: 'Aviso', absent: 'No va hoy', late: 'Llega tarde', pickup: 'Lo recoge otra persona', time: 'Hora aproximada', who: 'Nombre de quien lo recoge', note: 'Nota (opcional)', send: 'Enviar aviso',
       codeT: 'Código de recogida', codeTxt: 'Dale este código a la persona. Lo escribe en la tablet de la entrada y solo sirve hoy, una vez. Debe traer identificación con foto.',
       sent: 'Aviso enviado', todayNotices: 'Avisos de hoy', write: 'Escribe un mensaje', sendMsg: 'Enviar',
-      journal: 'Diario', menu: 'Menú', jWeek: 'Lo que aprendió esta semana', words: 'Palabras de la semana para practicar en casa', noJournal: 'La maestra todavía no escribe el diario de esta semana.', highlight: 'Momento de la semana', allergyHit: 'Atención: contiene {al}. A tu hijo le damos: {alt}', allergyNoAlt: 'Atención: contiene {al}. Le daremos otra opción.', urgent: 'Urgente',
+      newT: 'Nuevo', myQr: 'Tu QR de entrada', myQrTxt: 'Muéstralo a la cámara de la tablet de la entrada para registrar entrada y salida. No lo compartas: funciona como tu PIN.', pickT: 'Personas autorizadas para recoger', pickTxt: 'Para agregar o quitar a alguien, habla con Little Farm.', journal: 'Diario', menu: 'Menú', jWeek: 'Lo que aprendió esta semana', words: 'Palabras de la semana para practicar en casa', noJournal: 'La maestra todavía no escribe el diario de esta semana.', highlight: 'Momento de la semana', allergyHit: 'Atención: contiene {al}. A tu hijo le damos: {alt}', allergyNoAlt: 'Atención: contiene {al}. Le daremos otra opción.', urgent: 'Urgente',
       dom: { lang: 'Lenguaje', math: 'Matemáticas', science: 'Ciencia y naturaleza', social: 'Social y emocional', physical: 'Salud física', arts: 'Arte y creatividad' }, meals: { breakfast: 'Desayuno', lunch: 'Almuerzo', snack: 'Merienda' }, days: ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'], al: { peanut: 'cacahuate', treenut: 'nueces', dairy: 'lácteos', egg: 'huevo', gluten: 'gluten', soy: 'soya', fish: 'pescado', shellfish: 'mariscos', sesame: 'ajonjolí' },
       signT: 'Reportes para firmar', signTxt: 'Escribe tu nombre completo para firmar que recibiste este reporte.', fullName: 'Nombre completo', signBtn: 'Firmar', signed: 'Firmado por', nothing: 'No hay nada pendiente.', lock: 'Salir'
     },
@@ -48,7 +48,7 @@
       nTitle: 'Let Little Farm know', kid: 'Child', type: 'Notice', absent: 'Not coming today', late: 'Coming late', pickup: 'Someone else picks up', time: 'About what time', who: 'Name of the person picking up', note: 'Note (optional)', send: 'Send notice',
       codeT: 'Pickup code', codeTxt: 'Give this code to the person. They type it on the tablet at the door. It works today only, once. They must bring a photo ID.',
       sent: 'Notice sent', todayNotices: 'Today\'s notices', write: 'Write a message', sendMsg: 'Send',
-      journal: 'Journal', menu: 'Menu', jWeek: 'What they learned this week', words: 'Words of the week to practice at home', noJournal: 'The teacher has not written this week\'s journal yet.', highlight: 'Moment of the week', allergyHit: 'Heads up: contains {al}. Your child gets: {alt}', allergyNoAlt: 'Heads up: contains {al}. We will give another option.', urgent: 'Urgent',
+      newT: 'New', myQr: 'Your check-in QR', myQrTxt: 'Show it to the camera on the tablet at the door to check in and out. Do not share it: it works like your PIN.', pickT: 'People allowed to pick up', pickTxt: 'To add or remove someone, talk to Little Farm.', journal: 'Journal', menu: 'Menu', jWeek: 'What they learned this week', words: 'Words of the week to practice at home', noJournal: 'The teacher has not written this week\'s journal yet.', highlight: 'Moment of the week', allergyHit: 'Heads up: contains {al}. Your child gets: {alt}', allergyNoAlt: 'Heads up: contains {al}. We will give another option.', urgent: 'Urgent',
       dom: { lang: 'Language', math: 'Math', science: 'Science and nature', social: 'Social and emotional', physical: 'Physical health', arts: 'Creative arts' }, meals: { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack' }, days: ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], al: { peanut: 'peanut', treenut: 'tree nuts', dairy: 'dairy', egg: 'egg', gluten: 'gluten', soy: 'soy', fish: 'fish', shellfish: 'shellfish', sesame: 'sesame' },
       signT: 'Reports to sign', signTxt: 'Type your full name to sign that you received this report.', fullName: 'Full name', signBtn: 'Sign', signed: 'Signed by', nothing: 'Nothing pending.', lock: 'Sign out'
     }
@@ -96,7 +96,9 @@
   /* ---------- views ---------- */
   function viewToday() {
     const isToday = day === LFC.iso(new Date());
-    return `<div class="row between" style="margin:4px 0 12px"><button class="btn small" data-act="day" data-v="-1">← ${t('prev')}</button><b style="text-transform:capitalize">${fmtDate(day)}</b><button class="btn small" data-act="day" data-v="1" ${isToday ? 'disabled' : ''}>${t('next')} →</button></div>
+    const fresh = (S.notifs || []).filter(n => n.familyId === fam.id && !n.read).slice(-5).reverse();
+    if (fresh.length) { fresh.forEach(n => n.read = true); persist(); }
+    return `${fresh.length ? `<div class="list" style="margin-bottom:12px">${fresh.map(n => `<div class="alert" style="background:#E6EEDC"><span class="pill ok">${t('newT')}</span><div style="flex:1">${esc(lang === 'es' ? n.es : n.en)}</div><span class="muted" style="font-size:13px">${fmtTime(n.at)}</span></div>`).join('')}</div>` : ''}<div class="row between" style="margin:4px 0 12px"><button class="btn small" data-act="day" data-v="-1">← ${t('prev')}</button><b style="text-transform:capitalize">${fmtDate(day)}</b><button class="btn small" data-act="day" data-v="1" ${isToday ? 'disabled' : ''}>${t('next')} →</button></div>
     ${kids().map(k => {
       const rec = S.attendance.filter(a => a.kidId === k.id && a.date === day).slice(-1)[0];
       const items = [];
@@ -136,6 +138,10 @@
   let lastCode = null;
   function viewNotice() {
     const todayN = S.notices.filter(n => n.familyId === fam.id && n.date === LFC.iso(new Date()));
+    const people = []; kids().forEach(k => (k.pickups || []).forEach(p => { if (!people.some(x => x.name === p.name)) people.push(p); }));
+    const qrOn = S.settings.kiosk && S.settings.kiosk.qr && fam.kioskToken && window.LFCQR;
+    const extra = `${qrOn ? `<div class="card" style="margin-top:14px;text-align:center"><h2 style="font-size:22px">${t('myQr')}</h2><div style="display:inline-block;margin:8px 0">${window.LFCQR.svg('LFC:' + fam.kioskToken, 220)}</div><p class="muted" style="margin:0">${t('myQrTxt')}</p></div>` : ''}
+      <div class="card" style="margin-top:14px"><h2 style="font-size:22px">${t('pickT')}</h2><div class="list" style="margin-top:8px">${people.map(p => `<div class="row" style="gap:12px">${p.photo ? `<img src="${esc(p.photo)}" alt="" width="48" height="48" style="border-radius:50%;object-fit:cover">` : `<span aria-hidden="true" style="width:48px;height:48px;border-radius:50%;background:#FBE3B0;display:grid;place-items:center;font-weight:800">${esc((p.name || '?').charAt(0))}</span>`}<div><b>${esc(p.name)}</b><div class="muted" style="font-size:14px">${esc(p.rel || '')}</div></div></div>`).join('')}</div><p class="muted" style="font-size:14px;margin:10px 0 0">${t('pickTxt')}</p></div>`;
     return `<div class="card"><h2 style="font-size:24px;margin-bottom:10px">${t('nTitle')}</h2>
       <form id="nform" class="fgrid">
         <label class="f">${t('kid')}<select class="in" name="kid">${kids().map(k => `<option value="${k.id}">${esc(k.first)}</option>`).join('')}</select></label>
@@ -146,6 +152,7 @@
         <div style="align-self:end"><button class="btn primary" type="submit">${t('send')}</button></div>
       </form></div>
     ${lastCode ? `<div class="card" style="margin-top:14px;text-align:center"><b>${t('codeT')}</b><div class="big-code">${esc(lastCode)}</div><p class="muted">${t('codeTxt')}</p></div>` : ''}
+    ${extra}
     ${todayN.length ? `<h2 class="sec">${t('todayNotices')}</h2><div class="list">${todayN.map(n => { const k = S.kids.find(x => x.id === n.kidId); return `<div class="item"><span><b>${esc(k ? k.first : '')}</b>: ${n.type === 'absent' ? t('absent') : n.type === 'late' ? t('late') + (n.time ? ' ' + esc(n.time) : '') : t('pickup') + ': ' + esc(n.who) + ' · ' + esc(n.code)}</span></div>`; }).join('')}</div>` : ''}`;
   }
 
@@ -190,7 +197,8 @@
     const unsigned = S.incidents.filter(i => kids().some(k => k.id === i.kidId) && !i.signedBy).length;
     const bal = LFC.balanceOf(S, fam.id);
     const urgentN = S.messages.filter(m => m.familyId === fam.id && m.urgent && !m.seen).length;
-    const tabs = [['today', t('today')], ['journal', t('journal')], ['menu', t('menu')], ['pay', t('pay'), bal > 0 ? '$' : 0], ['notice', t('notice')], ['msgs', t('msgs'), urgentN], ['sign', t('sign'), unsigned]];
+    const unreadN = (S.notifs || []).filter(n => n.familyId === fam.id && !n.read).length;
+    const tabs = [['today', t('today'), unreadN], ['journal', t('journal')], ['menu', t('menu')], ['pay', t('pay'), bal > 0 ? '$' : 0], ['notice', t('notice')], ['msgs', t('msgs'), urgentN], ['sign', t('sign'), unsigned]];
     $('#tabs').hidden = false;
     $('#tabs').innerHTML = tabs.map(([id, l, b]) => `<button data-act="tab" data-v="${id}" ${tab === id ? 'aria-current="page"' : ''}>${esc(l)}${b ? ` <span class="badge">${b}</span>` : ''}</button>`).join('') + `<button data-act="lock">${t('lock')}</button>`;
     view.innerHTML = { today: viewToday, journal: viewJournal, menu: viewMenu, pay: viewPay, notice: viewNotice, msgs: viewMsgs, sign: viewSign }[tab]();
