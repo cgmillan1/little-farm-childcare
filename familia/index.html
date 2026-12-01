@@ -7,10 +7,18 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#A8382B">
 <title>Little Farm Childcare · Familia</title>
-<link rel="stylesheet" href="../fonts/fonts.css?v=6">
-<link rel="stylesheet" href="../admin/admin.css?v=6">
-<link rel="stylesheet" href="../admin/ui.css?v=6">
+<link rel="stylesheet" href="../fonts/fonts.css?v=7">
+<link rel="stylesheet" href="../admin/admin.css?v=7">
+<link rel="stylesheet" href="../admin/ui.css?v=7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
 <style>
+.cloud .demo-bar{display:none}
+.lr-mini{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.lv{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;margin-right:6px}
+.lv.l1{background:var(--amber-bg);color:#5C3D00}.lv.l2{background:#DCE5EE;color:var(--blue)}.lv.l3{background:var(--green);color:#fff}
+.lr-report{border-top:2px solid var(--line);margin-top:12px;padding-top:6px}.lr-report h2{font-size:20px}.lr-report h3{font-size:16px;margin:12px 0 4px}.lr-report ul{margin:0;padding-left:20px}
+
 .tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .tl li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
 .tl .tm{flex:0 0 70px;font-weight:800;color:var(--green);font-size:14px}
@@ -65,8 +73,13 @@
 <main id="view" tabindex="-1"></main>
 <p style="text-align:center;margin:0 0 30px"><a href="../privacidad.html">Privacidad / Privacy</a></p>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="../admin/data.js?v=6"></script>
-<script src="../admin/qr.js?v=6"></script>
-<script src="portal.js?v=6"></script>
+<script src="../shared/config.js?v=7"></script>
+<script src="../shared/sb.js?v=7"></script>
+<script src="../shared/push.js?v=7"></script>
+<script src="../shared/milestones.js?v=7"></script>
+<script src="../admin/data.js?v=7"></script>
+<script src="../admin/qr.js?v=7"></script>
+<script src="extras.js?v=7"></script>
+<script src="pboot.js?v=7"></script>
 </body>
 </html>

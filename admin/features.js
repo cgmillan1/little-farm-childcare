@@ -203,9 +203,9 @@
       <button class="btn primary glow" data-act="kiosk">${X.icon('in', 18)} ${c.t('openKiosk')}</button></div>
     <div class="kpis">
       <div class="card kpi" style="display:flex;gap:14px;align-items:center"><div class="ring" data-p="${Math.round(here / cap * 100)}"><span><b data-count="${here}">0</b></span></div><div><div class="lbl">${c.t('k_here')}</div><div class="muted">${c.t('of')} ${cap}</div></div></div>
-      <div class="card kpi"><div class="big" data-count="${got}" data-money="1">$0</div><div class="lbl">${c.t('k_got')}</div><div class="muted" style="font-size:13px;text-transform:capitalize">${mName}</div></div>
+      ${S._teacher ? '' : `      <div class="card kpi"><div class="big" data-count="${got}" data-money="1">$0</div><div class="lbl">${c.t('k_got')}</div><div class="muted" style="font-size:13px;text-transform:capitalize">${mName}</div></div>
       <div class="card kpi"><div class="big ${owed ? 'bad' : 'ok'}" data-count="${owed}" data-money="1">$0</div><div class="lbl">${c.t('k_owed')}</div></div>
-      <div class="card kpi"><div class="big ${m.profit < 0 ? 'bad' : 'ok'}" data-count="${m.profit}" data-money="1">$0</div><div class="lbl">${c.t('k_profit')}</div><div class="muted" style="font-size:13px;text-transform:capitalize">${mName}</div></div>
+      <div class="card kpi"><div class="big ${m.profit < 0 ? 'bad' : 'ok'}" data-count="${m.profit}" data-money="1">$0</div><div class="lbl">${c.t('k_profit')}</div><div class="muted" style="font-size:13px;text-transform:capitalize">${mName}</div></div>`}
       <div class="card kpi"><div class="big" data-count="${open}">0</div><div class="lbl">${c.t('k_open')}</div></div>
     </div>
     <div class="dash">
@@ -217,8 +217,8 @@
         ${card(c.t('c_todo'), 'enroll', al.length ? `<div class="list">${al.slice(0, 5).map(a => `<div class="alert ${a.lvl === 'bad' ? 'bad' : ''}"><div style="flex:1">${c.esc(a.txt)}</div>${a.kid ? `<button class="btn small" data-act="kid" data-v="${a.kid}">${c.t('open')}</button>` : a.fam ? `<button class="btn small" data-act="fam" data-v="${a.fam}">${c.t('open')}</button>` : `<button class="btn small" data-act="tab" data-v="${a.tab}">${c.t('open')}</button>`}</div>`).join('')}${al.length > 5 ? `<p class="muted" style="margin:4px 0 0">+${al.length - 5}</p>` : ''}</div>` : `<div class="empty">${c.t('allDone')}</div>`)}
       </div>
       <div style="display:grid;gap:16px;align-content:start">
-        ${card(c.t('c_money'), 'money', owers.length ? `<div class="list">${owers.map(x => `<div class="row between"><span><b>${c.esc(x.f.name)}</b> ${c.t('owes')}</span><button class="btn small ${x.o && x.o.late ? '' : ''}" data-act="fam" data-v="${x.f.id}">${c.money(x.b)}</button></div>`).join('')}</div>` : `<p class="ok" style="font-weight:800;margin:0">${c.t('nobodyOwes')}</p>`, 'money', c.t('seeAll'))}
-        ${card(c.t('c_wait'), 'enroll', open ? `<p style="margin:0 0 8px"><b>${open}</b> ${c.t('spots')} · ${wl.length} ${c.t('inLine')}</p>${wl[0] ? `<div class="row between"><span>${c.t('nextUp')}: <b>${c.esc(wl[0].parent)}</b></span><button class="btn small primary" data-act="waitnotify" data-v="${wl[0].id}">${c.t('notify')}</button></div>` : ''}` : `<p class="muted" style="margin:0">${c.t('noSpots')} ${wl.length} ${c.t('inLine')}.</p>`, 'enroll', c.t('seeAll'))}
+        ${S._teacher ? '' : card(c.t('c_money'), 'money', owers.length ? `<div class="list">${owers.map(x => `<div class="row between"><span><b>${c.esc(x.f.name)}</b> ${c.t('owes')}</span><button class="btn small ${x.o && x.o.late ? '' : ''}" data-act="fam" data-v="${x.f.id}">${c.money(x.b)}</button></div>`).join('')}</div>` : `<p class="ok" style="font-weight:800;margin:0">${c.t('nobodyOwes')}</p>`, 'money', c.t('seeAll'))}
+        ${S._teacher ? '' : card(c.t('c_wait'), 'enroll', open ? `<p style="margin:0 0 8px"><b>${open}</b> ${c.t('spots')} · ${wl.length} ${c.t('inLine')}</p>${wl[0] ? `<div class="row between"><span>${c.t('nextUp')}: <b>${c.esc(wl[0].parent)}</b></span><button class="btn small primary" data-act="waitnotify" data-v="${wl[0].id}">${c.t('notify')}</button></div>` : ''}` : `<p class="muted" style="margin:0">${c.t('noSpots')} ${wl.length} ${c.t('inLine')}.</p>`, 'enroll', c.t('seeAll'))}
         ${card(c.t('c_safety'), 'safety', `<p style="margin:0 0 4px">${c.t('lastFire')}: <b class="${fireDays === null || fireDays > 30 ? 'bad' : 'ok'}">${fire ? fmt(c, 'daysAgo', { n: fireDays }) : c.t('never')}</b></p><p style="margin:0 0 10px">${c.t('lastDisaster')}: <b class="${!dis || daysSince(c, dis.date) > 330 ? 'warn' : 'ok'}">${dis ? fmt(c, 'daysAgo', { n: daysSince(c, dis.date) }) : c.t('never')}</b></p>${fireDays === null || fireDays > 30 ? `<p class="bad" style="font-weight:800;margin:0 0 8px">${c.t('due')}</p>` : ''}<button class="btn small" data-act="drilladd">${c.t('regDrill')}</button>`, 'safety', c.t('seeAll'))}
         ${card(c.t('c_journal'), 'journal', `<p style="margin:0"><b>${jDone}</b> ${c.t('of')} ${kids.length} ${c.t('written')}</p><div class="progress" style="margin-top:8px"><span style="width:${kids.length ? jDone / kids.length * 100 : 0}%"></span></div>`, 'journal', c.t('write'))}
       </div>
@@ -233,7 +233,7 @@
     item.querySelector('.menu-pop button').focus();
   };
   X.actions.opensheet = (c) => {
-    const main = ['home', 'today', 'kids', 'money']; const b = X.badges(c);
+    const main = ['home', 'today', 'kids', window.LFC_ROLE === 'teacher' ? 'meds' : 'money']; const b = X.badges(c);
     const items = X.nav.flatMap(g => g.items).filter(id => !main.includes(id));
     const sh = document.getElementById('sheet');
     sh.innerHTML = `<div class="grab" aria-hidden="true"></div><h2 id="sheet-title" style="font-size:20px;margin:0 0 12px">${c.t('nav_more')}</h2><div class="sheet-grid">${items.map(id => `<button data-act="tab" data-v="${id}">${X.icon(id, 26)}<span>${c.t('nav_' + id)}</span>${b[id] ? `<span class="badge" style="position:absolute;top:8px;right:8px">${b[id]}</span>` : ''}</button>`).join('')}</div>`;
@@ -315,8 +315,8 @@
     const fd = fire ? daysSince(c, fire.date) : null;
     return `<div class="row between"><h2 class="sec" style="margin:4px 0">${c.t('safetyTitle')}</h2><button class="btn sos" data-act="sos">${X.icon('sos', 18)} ${c.t('planBtn')}</button></div>
     <p class="muted">${c.t('safetyTxt')}</p>
-    <div class="kpis"><div class="card kpi"><div class="big ${fd === null || fd > 30 ? 'bad' : 'ok'}">${fire ? fd : '–'}</div><div class="lbl">${c.t('lastFire')} (${c.lang === 'es' ? 'días' : 'days'})</div></div>
-      <div class="card kpi"><div class="big ${!dis || daysSince(c, dis.date) > 330 ? 'warn' : 'ok'}">${dis ? daysSince(c, dis.date) : '–'}</div><div class="lbl">${c.t('lastDisaster')} (${c.lang === 'es' ? 'días' : 'days'})</div></div></div>
+    <div class="kpis"><div class="card kpi"><div class="big ${fd === null || fd > 30 ? 'bad' : 'ok'}">${fire ? fd : c.t('never')}</div><div class="lbl">${c.t('lastFire')} (${c.lang === 'es' ? 'días' : 'days'})</div></div>
+      <div class="card kpi"><div class="big ${!dis || daysSince(c, dis.date) > 330 ? 'warn' : 'ok'}">${dis ? daysSince(c, dis.date) : c.t('never')}</div><div class="lbl">${c.t('lastDisaster')} (${c.lang === 'es' ? 'días' : 'days'})</div></div></div>
     ${same ? `<div class="alert" style="margin-top:12px">${c.t('varyWarn')}</div>` : ''}
     <div class="row between" style="margin-top:18px"><h3 style="font-size:20px">${c.t('drillsLog')}</h3><div class="row"><button class="btn primary" data-act="drilladd">${c.t('regDrill')}</button><button class="btn noprint" data-act="print">${c.t('print')}</button></div></div>
     <div class="tbl" style="margin-top:10px"><table><thead><tr><th>${c.t('date')}</th><th>${c.t('drillType')}</th><th>${c.t('kidsN')}</th><th>${c.t('minutes')}</th><th>${c.t('by')}</th><th>${c.t('notesL')}</th></tr></thead><tbody>

@@ -161,7 +161,7 @@
     const cur = (id) => tab === id ? 'aria-current="page"' : '';
     const badge = (id) => badges[id] ? `<span class="badge">${badges[id]}</span>` : '';
     $('#side').innerHTML = LFCX.nav.map(g => `<div class="grp">${esc(t(g.group))}</div>` + g.items.map(id => `<button class="nav-btn" data-act="tab" data-v="${id}" ${cur(id)}>${LFCX.icon(id, 20)}<span>${esc(t('nav_' + id))}</span>${badge(id)}</button>`).join('')).join('');
-    const main = ['home', 'today', 'kids', 'money'];
+    const main = ['home', 'today', 'kids', window.LFC_ROLE === 'teacher' ? 'meds' : 'money'];
     const moreOn = !main.includes(tab);
     const moreBadge = LFCX.nav.flatMap(g => g.items).filter(id => !main.includes(id)).reduce((a, id) => a + (Number(badges[id]) || 0), 0);
     $('#bottom').innerHTML = main.map(id => `<button data-act="tab" data-v="${id}" ${cur(id)}>${LFCX.icon(id, 24)}<span>${esc(t('nav_' + id))}</span>${badge(id)}</button>`).join('') +
@@ -356,7 +356,7 @@
     $('#noteform').addEventListener('submit', (e) => {
       e.preventDefault(); const f = new FormData(e.target); const type = f.get('type'); const text = f.get('text').trim(); if (!text) return;
       if (type === 'incident') S.incidents.push({ id: LFC.uid(), kidId, date: todayStr(), text, signedBy: null, signedAt: null });
-      else S.reports.push({ id: LFC.uid(), kidId, date: todayStr(), at: new Date().toISOString(), type, text, photo: type === 'photo' && k.photoOk ? 'garden' : null });
+      else S.reports.push({ id: LFC.uid(), kidId, date: todayStr(), at: new Date().toISOString(), type, text, photo: type === 'photo' && k.photoOk && !window.LFC_CLOUD ? 'garden' : null });
       persist(); $('#dlg').close(); toast(t('saved')); render();
     });
   }

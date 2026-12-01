@@ -13,7 +13,7 @@
 
   const T = {
     es: {
-      demo: 'DEMO: datos de ejemplo. Ningún pago es real.', bad: 'Este link no es válido o ya no está activo. Pide uno nuevo a Little Farm.',
+      demo: 'DEMO: datos de ejemplo. Ningún pago es real.', payLinkTxt: 'Se abre la página segura de pago de Little Farm. Little Farm registra tu pago en uno o dos días hábiles.', payInPerson: 'Puedes pagar en persona en Little Farm.', bad: 'Este link no es válido o ya no está activo. Pide uno nuevo a Little Farm.',
       pinT: 'Escribe el PIN de tu familia', pinGo: 'Entrar', pinBad: 'PIN incorrecto', pinLock: 'Demasiados intentos. Espera un minuto.', pinHint: 'Demo: PIN de ejemplo 1234, 2468, 1357 o 9999', secLbl: 'Secciones', welcome: 'Tu link privado de familia',
       today: 'Hoy', pay: 'Pagos', notice: 'Avisos', msgs: 'Mensajes', sign: 'Firmas',
       here: 'En Little Farm desde', left: 'Salió a las', notYet: 'Todavía no llega', arrived: 'Llegó', leftT: 'Salió', none: 'Aún no hay notas de este día.',
@@ -42,7 +42,7 @@
       signT: 'Reportes para firmar', signTxt: 'Escribe tu nombre completo para firmar que recibiste este reporte.', fullName: 'Nombre completo', signBtn: 'Firmar', signed: 'Firmado por', nothing: 'No hay nada pendiente.', lock: 'Salir'
     },
     en: {
-      demo: 'DEMO: sample data. No payment is real.', bad: 'This link is not valid or no longer active. Ask Little Farm for a new one.',
+      demo: 'DEMO: sample data. No payment is real.', payLinkTxt: 'This opens Little Farm\'s secure payment page. Little Farm records your payment within one or two business days.', payInPerson: 'You can pay in person at Little Farm.', bad: 'This link is not valid or no longer active. Ask Little Farm for a new one.',
       pinT: 'Enter your family PIN', pinGo: 'Enter', pinBad: 'Wrong PIN', pinLock: 'Too many tries. Wait a minute.', pinHint: 'Demo: sample PINs 1234, 2468, 1357 or 9999', secLbl: 'Sections', welcome: 'Your private family link',
       today: 'Today', pay: 'Payments', notice: 'Notices', msgs: 'Messages', sign: 'Sign',
       here: 'At Little Farm since', left: 'Left at', notYet: 'Not here yet', arrived: 'Arrived', leftT: 'Left', none: 'No notes for this day yet.',
@@ -81,6 +81,7 @@
   const kids = () => fam ? LFC.familyKids(S, fam.id) : [];
   // bilingual notes are written "español / English": show the reader's half
   const half = (txt) => { const p = String(txt).split(' / '); return p.length === 2 ? (lang === 'es' ? p[0] : p[1]) : txt; };
+  const pctx = () => ({ get S() { return S; }, get fam() { return fam; }, get lang() { return lang; }, t, esc, money, fmtTime, fmtDate, persist, render, toast, kids, half, $ });
   function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2400); }
 
   const icons = {
@@ -127,7 +128,7 @@
       const status = rec && rec.in && !rec.out ? `<span class="pill ok">${t('here')} ${fmtTime(rec.in)}</span>` : rec && rec.out ? `<span class="pill neutral">${t('left')} ${fmtTime(rec.out)}</span>` : `<span class="pill neutral">${t('notYet')}</span>`;
       return `<section class="card" style="margin-bottom:16px"><div class="row between"><h2 style="font-size:24px">${esc(k.first)}</h2>${status}</div>
         ${k.photoOk ? '' : `<p class="muted" style="font-size:13px">${t('noPhoto')}</p>`}
-        ${items.length ? `<ul class="tl" style="margin-top:12px">${items.map(i => `<li><span class="tm">${fmtTime(i.at)}</span>${ico(icons[i.kind] ? i.kind : 'note')}<div style="flex:1;min-width:0"><b>${esc(T[lang].types[i.kind] || '')}</b> ${esc(i.text)}${i.photo && k.photoOk ? scene(i.photo) : ''}</div></li>`).join('')}</ul>` : `<div class="empty" style="margin-top:12px">${t('none')}</div>`}</section>`;
+        ${items.length ? `<ul class="tl" style="margin-top:12px">${items.map(i => `<li><span class="tm">${fmtTime(i.at)}</span>${ico(icons[i.kind] ? i.kind : 'note')}<div style="flex:1;min-width:0"><b>${esc(T[lang].types[i.kind] || '')}</b> ${esc(i.text)}${i.photo && k.photoOk && !window.LFC_CLOUD ? scene(i.photo) : ''}</div></li>`).join('')}</ul>` : `<div class="empty" style="margin-top:12px">${t('none')}</div>`}</section>`;
     }).join('')}`;
   }
 
@@ -139,14 +140,15 @@
     const lines = LFC.weekCharges(S, fam.id);
     const year = String(new Date().getFullYear());
     return `<div class="card kpi"><div class="lbl">${t('balance')}</div><div class="big ${bal > 0 ? 'bad' : 'ok'}" style="margin:6px 0">${money(Math.max(0, bal))}</div>
-      ${bal > 0 ? `<div class="paybox" role="radiogroup" aria-label="${t('methodT')}"><b>${t('methodT')}</b>
+      ${bal > 0 && window.LFC_CLOUD ? (S.settings.payLink ? `<a class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(S.settings.payLink)}" target="_blank" rel="noopener">${t('payNow')}</a><p class="muted" style="font-size:14px">${t('payLinkTxt')}</p>` : `<p>${t('payInPerson')}</p>`) :
+      bal > 0 ? `<div class="paybox" role="radiogroup" aria-label="${t('methodT')}"><b>${t('methodT')}</b>
         <label class="method"><span><input type="radio" name="pm" value="ach" ${payMethod === 'ach' ? 'checked' : ''} data-act="pm"> ${t('ach')}</span><span class="muted">${t('achNote')}</span></label>
         <label class="method"><span><input type="radio" name="pm" value="card" ${payMethod === 'card' ? 'checked' : ''} data-act="pm"> ${t('card')}</span><span class="muted">${S.settings.passCardFee ? '+' + money(LFC.processingFee(bal, 'card')) + ' ' + t('cardNote') : ''}</span></label>
         <button class="btn primary" data-act="paynow">${t('confirm')} · ${t('total')} ${money(bal + fee)}</button></div>` : `<p class="ok" style="font-weight:800">${t('paidUp')}</p>`}</div>
     <div class="card" style="margin-top:14px"><b>${t('weekRate')}</b>
       ${lines.map(l => `<div class="row between" style="margin-top:6px"><span>${esc(l.kid.first)}</span><span>${money(l.total)}</span></div>`).join('')}
       ${fam.subsidy && fam.subsidy.active ? `<div class="row between" style="margin-top:6px"><span>${t('subsidy')}</span><span class="ok">-${money(fam.subsidy.weekly)}</span></div>` : ''}
-      <label class="f" style="margin-top:14px">${t('autopay')}<select class="in" data-act="auto"><option value="">${t('autoOff')}</option><option value="ach" ${fam.autopay === 'ach' ? 'selected' : ''}>${t('autoOn')} ${t('ach')}</option><option value="card" ${fam.autopay === 'card' ? 'selected' : ''}>${t('autoOn')} ${t('card')}</option></select></label></div>
+      ${window.LFC_CLOUD ? '' : `<label class="f" style="margin-top:14px">${t('autopay')}<select class="in" data-act="auto"><option value="">${t('autoOff')}</option><option value="ach" ${fam.autopay === 'ach' ? 'selected' : ''}>${t('autoOn')} ${t('ach')}</option><option value="card" ${fam.autopay === 'card' ? 'selected' : ''}>${t('autoOn')} ${t('card')}</option></select></label>`}</div>
     <h2 class="sec">${t('history')}</h2>
     <div class="tbl"><table><tbody>${led.map(e => `<tr><td>${new Date(e.date + 'T12:00:00').toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric' })}</td><td>${esc(LFC.descOf(S, e, lang))}</td><td style="text-align:right;font-weight:800" class="${e.amount < 0 ? 'ok' : ''}">${money(e.amount)}</td></tr>`).join('')}</tbody></table></div>
     <div class="row" style="margin-top:14px"><button class="btn" data-act="stmt">${t('stmt')} ${year}</button></div>
@@ -302,13 +304,16 @@
     const urgentN = S.messages.filter(m => m.familyId === fam.id && m.urgent && !m.seen).length;
     const unreadN = (S.notifs || []).filter(n => n.familyId === fam.id && !n.read).length;
     const tabs = [['today', t('today'), unreadN], ['journal', t('journal')], ['menu', t('menu')], ['pay', t('pay'), bal > 0 ? '$' : 0], ['notice', t('notice')], ['people', t('peopleTab'), (fam.people || []).some(p => p.active !== false && !p.verified && !p.suspended) ? '!' : 0], ['msgs', t('msgs'), urgentN], ['sign', t('sign'), unsigned]];
+    if (window.LFCP) LFCP.tabs(pctx(), tabs);
     $('#tabs').hidden = false;
     $('#tabs').innerHTML = tabs.map(([id, l, b]) => `<button data-act="tab" data-v="${id}" ${tab === id ? 'aria-current="page"' : ''}>${esc(l)}${b ? ` <span class="badge">${b}</span>` : ''}</button>`).join('') + `<button data-act="lock">${t('lock')}</button>`;
-    view.innerHTML = { today: viewToday, journal: viewJournal, menu: viewMenu, pay: viewPay, notice: viewNotice, people: viewPeople, msgs: viewMsgs, sign: viewSign }[tab]();
+    const core = { today: viewToday, journal: viewJournal, menu: viewMenu, pay: viewPay, notice: viewNotice, people: viewPeople, msgs: viewMsgs, sign: viewSign };
+    view.innerHTML = (window.LFCP && LFCP.top[tab] ? LFCP.top[tab](pctx()) : '') + (core[tab] ? core[tab]() : window.LFCP && LFCP.views[tab] ? LFCP.views[tab](pctx()) : viewToday()) + (window.LFCP && LFCP.extra[tab] ? LFCP.extra[tab](pctx()) : '');
     if (tab === 'people') bindPeople();
     if (tab === 'msgs') { let ch = false; S.messages.forEach(m => { if (m.familyId === fam.id && m.urgent && !m.seen) { m.seen = true; ch = true; } }); if (ch) persist(); }
     if (render.swap) { view.classList.remove('swap'); void view.offsetWidth; view.classList.add('swap'); render.swap = false; }
     bind();
+    if (window.LFCP) LFCP.after(pctx(), tab);
   }
 
   function bindPin() {
@@ -343,8 +348,10 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act, v = b.dataset.v;
+    if (window.LFCP && LFCP.actions[a]) { LFCP.actions[a](pctx(), v, b, e); return; }
     if (a === 'lang') { lang = v; try { localStorage.setItem('lfc-parent-lang', v); } catch (x) { } render(); }
     else if (a === 'tab') { reload(); render.swap = true; P = null; tab = v; if (v !== 'notice') lastCode = null; render(); window.scrollTo(0, 0); }
+    else if (a === 'lock' && window.LFC_CLOUD) { window.LFCPB && LFCPB.lock(); }
     else if (a === 'lock') { unlocked = false; try { sessionStorage.removeItem('lfc-unlock'); } catch (x) { } render(); }
     else if (a === 'day') { const d = LFC.addDays(new Date(day + 'T12:00:00'), Number(v)); day = LFC.iso(d); render(); }
     else if (a === 'paynow') {

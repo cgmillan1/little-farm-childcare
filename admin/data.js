@@ -70,14 +70,39 @@
   function weekStart(d) { const x = new Date(d); const wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return iso(x); }
   function token() { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; const a = new Uint32Array(26); crypto.getRandomValues(a); let t = ''; for (let i = 0; i < 26; i++) t += c[a[i] % c.length]; return t; }
 
+  function moneyDefaults() {
+    return { rates: { full: 250, part: 160, school: 120 }, siblingPct: 10, registrationFee: 75,
+      latePayFee: 15, graceDays: 3, closeTime: '18:00', latePickupGrace: 5, latePickupPerMin: 1,
+      passCardFee: true, providerName: 'Little Farm Childcare', providerAddress: '7164 W Hikers Pass Dr, West Jordan, UT 84081', ein: 'XX-XXXXXXX', payLink: '' };
+  }
+  function kioskDefaults() {
+    return { qr: true, pinLen: 4, health: true, notify: true, requireId: true, askPickup: true, lockTries: 5, lockSecs: 60,
+      questions: [
+        { id: 'q1', es: '¿Tuvo fiebre en las últimas 24 horas?', en: 'Fever in the last 24 hours?', flag: true },
+        { id: 'q2', es: '¿Tomó medicina hoy?', en: 'Any medicine today?', flag: true },
+        { id: 'q3', es: '¿Vómito o diarrea en las últimas 24 horas?', en: 'Vomiting or diarrhea in the last 24 hours?', flag: true },
+        { id: 'q4', es: '¿Durmió mal anoche?', en: 'Slept poorly last night?', flag: false }
+      ] };
+  }
+  // A real center starts empty (no sample children, money or notes).
+  function blank() {
+    const M = () => ({ name: '', allergens: [], alt: '' });
+    const menu = {}; [1, 2, 3, 4, 5].forEach(d => { menu[d] = { breakfast: M(), lunch: M(), snack: M() }; });
+    const settings = Object.assign(moneyDefaults(), { capacity: 8, ratio: 8, ownerPin: '', kiosk: kioskDefaults() });
+    return migrate({ v: 1, billing: true, v3: true, v4: true, v5: true, settings, families: [], kids: [], staff: [], attendance: [], leads: [],
+      ledger: [], billedWeeks: [], reports: [], messages: [], notices: [], incidents: [], drills: [], menu, words: {}, journal: [], expenses: [], notifs: [] });
+  }
+  // fields added after v5 (medicines, calendar, learning portfolio, agreements)
+  function migrate(s) {
+    ['meds', 'medLog', 'events', 'progress', 'agreements'].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+    s.settings = s.settings || {}; if (s.settings.payLink === undefined) s.settings.payLink = '';
+    return s;
+  }
+
   function upgrade(s) {
     if (s.billing) return s;
     const today = new Date();
-    s.settings = Object.assign({
-      rates: { full: 250, part: 160, school: 120 }, siblingPct: 10, registrationFee: 75,
-      latePayFee: 15, graceDays: 3, closeTime: '18:00', latePickupGrace: 5, latePickupPerMin: 1,
-      passCardFee: true, providerName: 'Little Farm Childcare', providerAddress: '7164 W Hikers Pass Dr, West Jordan, UT 84081', ein: 'XX-XXXXXXX'
-    }, s.settings);
+    s.settings = Object.assign(moneyDefaults(), s.settings);
     const plan = { k1: 'full', k2: 'full', k3: 'full', k4: 'school', k5: 'part', k6: 'full' };
     s.kids.forEach(k => { if (!k.plan) k.plan = plan[k.id] || (k.group === 'farmhands' ? 'school' : 'full'); if (k.photoOk === undefined) k.photoOk = k.id !== 'k6'; });
     const auto = { f1: 'ach', f2: 'card', f3: null, f4: 'ach' };
@@ -279,15 +304,7 @@
   function upgrade4(s) {
     if (s.v4) return s;
     s.settings.ownerPin = s.settings.ownerPin || '0000';
-    s.settings.kiosk = Object.assign({
-      qr: true, pinLen: 4, health: true, notify: true, requireId: true, askPickup: true, lockTries: 5, lockSecs: 60,
-      questions: [
-        { id: 'q1', es: '¿Tuvo fiebre en las últimas 24 horas?', en: 'Fever in the last 24 hours?', flag: true },
-        { id: 'q2', es: '¿Tomó medicina hoy?', en: 'Any medicine today?', flag: true },
-        { id: 'q3', es: '¿Vómito o diarrea en las últimas 24 horas?', en: 'Vomiting or diarrhea in the last 24 hours?', flag: true },
-        { id: 'q4', es: '¿Durmió mal anoche?', en: 'Slept poorly last night?', flag: false }
-      ]
-    }, s.settings.kiosk || {});
+    s.settings.kiosk = Object.assign(kioskDefaults(), s.settings.kiosk || {});
     const kt = { f1: 'k-garcia-Q7m2Lx9p', f2: 'k-smith-B4t8Wc2r', f3: 'k-lopez-N9d3Hy6v', f4: 'k-johnson-T2f5Jq8s' };
     s.families.forEach(f => { if (!f.kioskToken) f.kioskToken = kt[f.id] || token(); if (f.notify === undefined) f.notify = true; });
     s.notifs = s.notifs || [];
@@ -334,15 +351,39 @@
     s.v5 = true; syncPickups(s); return s;
   }
 
+  /* ---------- v6 demo: medicines, calendar, learning portfolio ---------- */
+  function upgrade6(s) {
+    migrate(s);
+    if (s.v6) return s;
+    const today = new Date(); const ds = iso(today);
+    const at2 = (d, hm) => d + 'T' + hm + ':00';
+    s.meds.push({ id: 'm1', kidId: 'k2', name: 'Amoxicilina (ejemplo)', reason: 'Infección de oído / Ear infection', dose: '5 ml', route: 'oral', times: ['12:00'], start: iso(addDays(today, -2)), end: iso(addDays(today, 5)),
+      instructions: 'Con comida. Agitar antes de usar. / With food. Shake well.', signedBy: 'Ana García', signedAt: addDays(today, -2).toISOString(), source: 'parent', status: 'active', checkedBy: 'Directora (ejemplo)', checkedAt: addDays(today, -2).toISOString() });
+    s.meds.push({ id: 'm2', kidId: 'k1', name: 'Crema para rozaduras (ejemplo)', reason: 'Piel irritada / Skin rash', dose: 'Capa delgada / Thin layer', route: 'topical', times: ['11:00', '15:00'], start: ds, end: iso(addDays(today, 3)),
+      instructions: '', signedBy: 'Ana García', signedAt: new Date().toISOString(), source: 'parent', status: 'pending' });
+    s.medLog.push({ id: uid(), medId: 'm1', kidId: 'k2', at: at2(iso(addDays(today, -1)), '12:05'), dose: '5 ml', by: 'Directora (ejemplo)', note: '' },
+      { id: uid(), medId: 'm1', kidId: 'k2', at: at2(iso(addDays(today, -2)), '12:10'), dose: '5 ml', by: 'Directora (ejemplo)', note: '' });
+    const next = (n) => iso(addDays(today, n));
+    s.events.push({ id: uid(), date: next(3), end: '', time: '10:00', type: 'event', es: 'Día de fotos', en: 'Picture day', notes: 'Ropa bonita / Nice clothes', remind: 1, reminded: false },
+      { id: uid(), date: next(10), end: next(11), time: '', type: 'closed', es: 'Cerrado por días festivos', en: 'Closed for the holidays', notes: '', remind: 3, reminded: false },
+      { id: uid(), date: next(6), end: '', time: '17:30', type: 'meeting', es: 'Juntas con papás', en: 'Parent conferences', notes: '15 min por familia / 15 min per family', remind: 2, reminded: false });
+    const P = (kidId, mid, level, n) => s.progress.push({ id: uid(), kidId, mid, level, date: iso(addDays(today, -n)), note: '', by: 'Directora (ejemplo)' });
+    P('k1', 'lang2', 1, 60); P('k1', 'lang2', 2, 20); P('k1', 'math1', 2, 30); P('k1', 'math1', 3, 5); P('k1', 'soc1', 2, 12); P('k1', 'phy1', 3, 8); P('k1', 'sci1', 2, 4);
+    P('k3', 'math2', 3, 6); P('k3', 'lang3', 2, 15); P('k3', 'art1', 3, 3);
+    s.v6 = true;
+    return s;
+  }
+
   function load() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     if (!s || s.v !== 1) { s = seed(); }
-    const fresh = !s.billing || !s.v3 || !s.v4 || !s.v5;
+    const fresh = !s.billing || !s.v3 || !s.v4 || !s.v5 || !s.v6;
     upgrade(s);
     upgrade3(s);
     upgrade4(s);
     upgrade5(s);
+    upgrade6(s);
     if (fresh) save(s);
     // pull requests sent from the public website form on this device
     try {
@@ -358,5 +399,5 @@
   function save(s) { if (s.v5) syncPickups(s); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }
   function reset() { try { localStorage.removeItem(KEY); } catch (e) { } }
 
-  window.LFC = { load, save, reset, uid, iso, addDays, weekStart, familyKids, balanceOf, weekCharges, chargeWeek, processingFee, latePickups, overdue, token, descOf, notifyFamily, syncPickups, peopleActive, ALLERGENS, forecast, menuConflicts, hoursThisWeek };
+  window.LFC = { load, save, reset, blank, migrate, KEY, uid, iso, addDays, weekStart, familyKids, balanceOf, weekCharges, chargeWeek, processingFee, latePickups, overdue, token, descOf, notifyFamily, syncPickups, peopleActive, ALLERGENS, forecast, menuConflicts, hoursThisWeek };
 })();
