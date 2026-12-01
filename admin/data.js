@@ -172,12 +172,92 @@
     return null;
   }
 
+
+  /* ---------- v3: safety, schedules, menu, journal, waitlist, business ---------- */
+  const ALLERGENS = ['peanut', 'treenut', 'dairy', 'egg', 'gluten', 'soy', 'fish', 'shellfish', 'sesame'];
+  function upgrade3(s) {
+    if (s.v3) return s;
+    const today = new Date();
+    const sched = { k1: ['08:00', '17:30'], k2: ['08:00', '17:30'], k3: ['08:30', '17:00'], k4: ['15:15', '18:00'], k5: ['08:15', '13:00'], k6: ['07:45', '18:00'] };
+    const days = { k5: [1, 3, 5] };
+    const allerg = { k1: ['peanut'], k5: ['dairy'] };
+    s.kids.forEach(k => {
+      if (!k.schedule) { const x = sched[k.id] || ['08:00', '17:00']; k.schedule = { days: days[k.id] || [1, 2, 3, 4, 5], in: x[0], out: x[1] }; }
+      if (!k.allergens) k.allergens = allerg[k.id] || [];
+    });
+    s.staff.forEach(st => {
+      if (!st.shift) st.shift = st.role === 'director' ? { days: [1, 2, 3, 4, 5], in: '07:45', out: '18:15' } : { days: [1, 2, 3, 4, 5], in: '11:00', out: '15:00' };
+      if (!st.punches) st.punches = [];
+      if (!st.rate) st.rate = st.role === 'director' ? 0 : 15;
+    });
+    // punches for the assistant this week and last
+    for (let i = 10; i >= 1; i--) { const d = addDays(today, -i); const wd = d.getDay(); if (wd === 0 || wd === 6) continue; const ds = iso(d);
+      s.staff.filter(x => x.role !== 'director').forEach(x => x.punches.push({ in: ds + 'T11:02:00', out: ds + 'T15:05:00' })); }
+    s.drills = [
+      { id: uid(), type: 'fire', date: iso(addDays(today, -38)), time: '10:20', kids: 6, mins: 2.5, by: 'Directora (ejemplo)', notes: 'Salida por la puerta del basement. Todo bien.' },
+      { id: uid(), type: 'earthquake', date: iso(addDays(today, -150)), time: '14:10', kids: 5, mins: 3, by: 'Directora (ejemplo)', notes: 'Agacharse, cubrirse y sujetarse. Luego evacuación.' }
+    ];
+    const M = (name, al, alt) => ({ name, allergens: al || [], alt: alt || '' });
+    s.menu = {
+      1: { breakfast: M('Avena con plátano / Oatmeal with banana', ['gluten']), lunch: M('Pollo, arroz y brócoli / Chicken, rice and broccoli'), snack: M('Manzana y queso / Apple and cheese', ['dairy'], 'Manzana y galletas de arroz / Apple and rice cakes') },
+      2: { breakfast: M('Huevos revueltos y pan / Scrambled eggs and toast', ['egg', 'gluten']), lunch: M('Macarrones con queso / Mac and cheese', ['dairy', 'gluten']), snack: M('Zanahorias y hummus / Carrots and hummus', ['sesame']) },
+      3: { breakfast: M('Yogur con fruta / Yogurt with fruit', ['dairy']), lunch: M('Tacos de frijol / Bean tacos'), snack: M('Galletas con crema de cacahuate / Crackers with peanut butter', ['peanut', 'gluten']) },
+      4: { breakfast: M('Hotcakes / Pancakes', ['egg', 'dairy', 'gluten']), lunch: M('Sopa de verduras y pan / Veggie soup and bread', ['gluten']), snack: M('Uvas cortadas / Cut grapes') },
+      5: { breakfast: M('Cereal con leche / Cereal with milk', ['dairy', 'gluten']), lunch: M('Pescado al horno y papas / Baked fish and potatoes', ['fish']), snack: M('Pera y galletas de arroz / Pear and rice cakes') }
+    };
+    const wk = weekStart(today);
+    s.words = {}; s.words[wk] = [['vaca', 'cow'], ['huevo', 'egg'], ['semilla', 'seed'], ['granero', 'barn'], ['lluvia', 'rain']];
+    s.journal = [
+      { id: uid(), kidId: 'k1', week: wk, domains: { lang: 'Reconoce la S de su nombre / Recognizes the S in her name', math: 'Contó 10 huevos en la canasta / Counted 10 eggs in the basket', science: 'Regó las semillas y dijo que necesitan sol / Watered the seeds and said they need sun', social: 'Ayudó a Mateo a ponerse la chamarra / Helped Mateo put on his jacket' }, highlight: 'Su primera palabra en inglés en voz alta: "barn" / Her first English word out loud: "barn"' },
+      { id: uid(), kidId: 'k3', week: wk, domains: { math: 'Hace patrones de colores ABAB / Makes ABAB color patterns', arts: 'Pintó la vaca de la granja / Painted the farm cow', physical: 'Brinca en un pie 5 veces / Hops on one foot 5 times' }, highlight: '' }
+    ];
+    const month = (n) => iso(new Date(today.getFullYear(), today.getMonth() - n, n === 0 ? 1 : 3));
+    s.expenses = [];
+    [1, 0].forEach(n => {
+      s.expenses.push({ id: uid(), date: month(n), cat: 'rent', amount: 4000, note: 'Renta del basement / Basement rent' });
+      if (n === 0) return; // this month: only rent so far, nothing dated in the future
+      s.expenses.push(
+        { id: uid(), date: month(n), cat: 'food', amount: 410 + n * 15, note: 'Costco y Walmart' },
+        { id: uid(), date: month(n), cat: 'supplies', amount: 85 + n * 10, note: 'Material de arte / Art supplies' },
+        { id: uid(), date: month(n), cat: 'insurance', amount: 65, note: 'Seguro de responsabilidad / Liability insurance' },
+        { id: uid(), date: month(n), cat: 'payroll', amount: 1040, note: 'Asistente (ejemplo) / Assistant (example)' });
+    });
+    s.settings.capacity = s.settings.capacity || 8;
+    s.v3 = true;
+    return s;
+  }
+  // expected kids per half hour for a weekday (1..5), and caregivers scheduled
+  function forecast(s, wd) {
+    const slots = [];
+    const toM = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+    for (let m = 7 * 60 + 30; m < 18 * 60 + 30; m += 30) {
+      const kids = s.kids.filter(k => k.active && k.schedule && k.schedule.days.includes(wd) && toM(k.schedule.in) <= m && toM(k.schedule.out) > m).length;
+      const staff = s.staff.filter(x => x.shift && x.shift.days.includes(wd) && toM(x.shift.in) <= m && toM(x.shift.out) > m).length;
+      const need = kids ? Math.ceil(kids / (s.settings.ratio || 8)) : 0;
+      slots.push({ m, label: String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), kids, staff, need, ok: staff >= need });
+    }
+    return slots;
+  }
+  function menuConflicts(s, wd) {
+    const day = s.menu && s.menu[wd]; if (!day) return [];
+    const out = [];
+    s.kids.filter(k => k.active && k.allergens && k.allergens.length && k.schedule && k.schedule.days.includes(wd)).forEach(k => {
+      ['breakfast', 'lunch', 'snack'].forEach(meal => { const it = day[meal]; const hit = (it.allergens || []).filter(a => k.allergens.includes(a)); if (hit.length) out.push({ kid: k, meal, item: it, hit }); });
+    });
+    return out;
+  }
+  function hoursThisWeek(st) {
+    const wk = weekStart(new Date());
+    return st.punches.filter(p => p.in.slice(0, 10) >= wk).reduce((a, p) => a + ((p.out ? new Date(p.out) : new Date()) - new Date(p.in)) / 3600000, 0);
+  }
+
   function load() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     if (!s || s.v !== 1) { s = seed(); }
-    const fresh = !s.billing;
+    const fresh = !s.billing || !s.v3;
     upgrade(s);
+    upgrade3(s);
     if (fresh) save(s);
     // pull requests sent from the public website form on this device
     try {
@@ -193,5 +273,5 @@
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }
   function reset() { try { localStorage.removeItem(KEY); } catch (e) { } }
 
-  window.LFC = { load, save, reset, uid, iso, addDays, weekStart, familyKids, balanceOf, weekCharges, chargeWeek, processingFee, latePickups, overdue, token };
+  window.LFC = { load, save, reset, uid, iso, addDays, weekStart, familyKids, balanceOf, weekCharges, chargeWeek, processingFee, latePickups, overdue, token, ALLERGENS, forecast, menuConflicts, hoursThisWeek };
 })();

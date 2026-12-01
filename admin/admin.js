@@ -3,7 +3,8 @@
   let S = LFC.load();
   let lang = 'es';
   try { lang = localStorage.getItem('lfc-admin-lang') || ((navigator.language || '').startsWith('en') ? 'en' : 'es'); } catch (e) { }
-  let tab = 'today';
+  const TABS_OK = () => Object.keys(Object.assign({ today: 1, kids: 1, money: 1, enroll: 1, inspect: 1, staff: 1 }, (window.LFCX || {}).views || {}));
+  let tab = (location.hash || '').slice(1) || 'home';
   let kidFilter = '';
 
   const T = {
@@ -90,7 +91,8 @@
       planFull: 'Full time', planPart: 'Part time', planSchool: 'School age', photoOk: 'Photo permission'
     }
   };
-  const t = (k) => T[lang][k];
+  if (window.LFCX) { Object.assign(T.es, LFCX.T.es); Object.assign(T.en, LFCX.T.en); }
+  const t = (k) => T[lang][k] !== undefined ? T[lang][k] : k;
 
   /* ---------- helpers ---------- */
   const $ = (s) => document.querySelector(s);
@@ -143,11 +145,22 @@
     $('#demo-bar').textContent = t('demo');
     $('#t-admin').textContent = t('admin');
     $('#kiosk-open').textContent = t('kiosk');
+    $('#sos-btn').innerHTML = LFCX.icon('sos', 18) + '<span>' + esc(t('sosBtn')) + '</span>'; $('#sos-btn').setAttribute('aria-label', t('sosBtn'));
     document.querySelectorAll('[data-act="lang"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === lang)));
-    const newLeads = S.leads.filter(l => l.stage === 'new').length;
-    const late = S.families.filter(f => { const o = LFC.overdue(S, f.id); return o && o.late; }).length;
-    const tabs = [['today', t('today')], ['kids', t('kids')], ['money', t('money'), late], ['enroll', t('enroll'), newLeads], ['inspect', t('inspect')], ['staff', t('staff')]];
-    $('#tabs').innerHTML = tabs.map(([id, label, b]) => `<button data-act="tab" data-v="${id}" ${tab === id ? 'aria-current="page"' : ''}>${esc(label)}${b ? ` <span class="badge">${b}</span>` : ''}</button>`).join('');
+    const c = ctx();
+    const badges = LFCX.badges(c);
+    const cur = (id) => tab === id ? 'aria-current="page"' : '';
+    const badge = (id) => badges[id] ? `<span class="badge">${badges[id]}</span>` : '';
+    $('#side').innerHTML = LFCX.nav.map(g => `<div class="grp">${esc(t(g.group))}</div>` + g.items.map(id => `<button class="nav-btn" data-act="tab" data-v="${id}" ${cur(id)}>${LFCX.icon(id, 20)}<span>${esc(t('nav_' + id))}</span>${badge(id)}</button>`).join('')).join('');
+    const main = ['home', 'today', 'kids', 'money'];
+    const moreOn = !main.includes(tab);
+    const moreBadge = LFCX.nav.flatMap(g => g.items).filter(id => !main.includes(id)).reduce((a, id) => a + (Number(badges[id]) || 0), 0);
+    $('#bottom').innerHTML = main.map(id => `<button data-act="tab" data-v="${id}" ${cur(id)}>${LFCX.icon(id, 24)}<span>${esc(t('nav_' + id))}</span>${badge(id)}</button>`).join('') +
+      `<button data-act="opensheet" ${moreOn ? 'aria-current="page"' : ''}>${LFCX.icon('more', 24)}<span>${esc(t('nav_more'))}</span>${moreBadge ? `<span class="badge">${moreBadge}</span>` : ''}</button>`;
+  }
+  LFCX._ctx = () => ctx();
+  function ctx() {
+    return { S, T, t, lang, esc, money, fmtDate, fmtTime, ageOf, daysTo, kidName, todayStr, persist, toast, render, openKid, openFamily, $, isHere, todayRec, checkIn, checkOut, alerts, tint, activeKids, todayNotices, go: (id) => { tab = id; history.replaceState(null, '', '#' + id); render(true); window.scrollTo(0, 0); } };
   }
 
   /* ---------- views ---------- */
@@ -160,22 +173,23 @@
     const ratioOk = duty >= need || here === 0;
     const al = alerts();
     return `
-    <div class="grid">
-      <div class="card kpi"><div class="big">${here}<span class="muted" style="font-size:20px"> / ${S.settings.capacity}</span></div><div class="lbl">${t('hereNow')} · ${S.settings.capacity} ${t('capacity')}</div></div>
+    <div class="kpis kpis-3">
+      <div class="card kpi"><div class="big">${here}<span class="muted" style="font-size:18px"> / ${S.settings.capacity}</span></div><div class="lbl">${t('hereNow')}</div></div>
       <div class="card kpi"><div class="big">${duty}</div><div class="lbl">${t('onDuty')}</div>
-        <div style="margin-top:8px"><span class="pill ${ratioOk ? 'ok' : 'bad'}">${ratioOk ? t('ratioOk') : t('ratioBad')}</span></div>
-        <div class="muted" style="font-size:13px;margin-top:6px">${t('ratioRule')}</div></div>
+        <div style="margin-top:6px"><span class="pill ${ratioOk ? 'ok' : 'bad'}">${ratioOk ? t('ratioOk') : t('ratioBad')}</span></div>
+        <div class="muted ratio-rule" style="font-size:13px;margin-top:6px">${t('ratioRule')}</div></div>
       <div class="card kpi"><div class="big">${came}</div><div class="lbl">${t('checkedToday')}</div></div>
     </div>
     ${todayNotices().length ? `<h2 class="sec">${t('noticesT')}</h2><div class="list">${todayNotices().map(n => { const k = S.kids.find(x => x.id === n.kidId); return `<div class="alert" style="background:#DCE5EE"><span aria-hidden="true">✉</span><div style="flex:1"><b>${esc(k ? kidName(k) : '')}</b> ${n.type === 'absent' ? t('nAbsent') : n.type === 'late' ? t('nLateArr') + (n.time ? ' (' + esc(n.time) + ')' : '') : t('nPickup') + ' <b>' + esc(n.who) + '</b> · ' + t('code') + ' ' + esc(n.code)}${n.note ? '<div class="muted">' + esc(n.note) + '</div>' : ''}</div></div>`; }).join('')}</div>` : ''}
-    <h2 class="sec">${t('alerts')}</h2>
-    <div class="list">${al.length ? al.map(a => `<div class="alert ${a.lvl === 'bad' ? 'bad' : ''}"><span aria-hidden="true">${a.lvl === 'bad' ? '●' : '▲'}</span><div style="flex:1">${esc(a.txt)}</div>${a.kid ? `<button class="btn small" data-act="kid" data-v="${a.kid}">${t('open')}</button>` : a.fam ? `<button class="btn small" data-act="fam" data-v="${a.fam}">${t('open')}</button>` : `<button class="btn small" data-act="tab" data-v="${a.tab}">${t('open')}</button>`}</div>`).join('') : `<div class="empty">${t('noAlerts')}</div>`}</div>
+    ${LFCX.todayBanner(ctx())}
     <h2 class="sec">${t('roster')}</h2>
-    <div class="list">${kids.map(k => {
-      const r = todayRec(k.id); const h = isHere(k.id);
-      const status = h ? `<span class="pill ok">${t('hereSince')} ${fmtTime(r.in)}</span>` : (r && r.out ? `<span class="pill neutral">${t('leftAt')} ${fmtTime(r.out)}</span>` : `<span class="pill neutral">${t('notHere')}</span>`);
-      return `<div class="item"><div class="who"><div class="avatar" style="background:${tint[k.group]}">${esc(k.first[0])}</div><div><b>${esc(kidName(k))}</b><div class="muted" style="font-size:14px">${esc(T[lang].groups[k.group])} · ${ageOf(k.dob)} ${t('age')}${k.allergies ? ' · <b class="bad">' + esc(k.allergies) + '</b>' : ''}</div></div></div>
-        <div class="row">${status}<button class="btn small" data-act="note" data-v="${k.id}">${t('addNote')}</button>${h ? `<button class="btn small" data-act="out" data-v="${k.id}">${t('checkOut')}</button>` : `<button class="btn small green" data-act="in" data-v="${k.id}">${t('checkIn')}</button>`}</div></div>`;
+    <div class="list roster">${kids.map(k => {
+      const r = todayRec(k.id); const h = isHere(k.id); const gone = r && r.out;
+      const status = h ? `${t('hereSince')} ${fmtTime(r.in)}` : (gone ? `${t('leftAt')} ${fmtTime(r.out)}` : t('notHere'));
+      const absent = todayNotices().find(n => n.kidId === k.id && n.type === 'absent');
+      return `<div class="item ${flashKid === k.id ? 'flash' : ''}" data-kid="${k.id}"><div class="who"><div class="avatar" style="background:${tint[k.group]}">${esc(k.first[0])}</div><div style="min-width:0"><b>${esc(kidName(k))}</b><div class="muted" style="font-size:14px">${esc(status)}${absent ? ' · <b>' + t('nAbsent') + '</b>' : ''}${k.allergies ? ' · <b class="bad">' + esc(k.allergies) + '</b>' : ''}</div></div></div>
+        <div class="row" style="gap:8px">${h ? `<button class="btn big-act" data-act="out" data-v="${k.id}">${LFCX.icon('out', 20)} ${t('checkOut')}</button>` : `<button class="btn green big-act" data-act="in" data-v="${k.id}" ${gone ? 'disabled' : ''}>${gone ? LFCX.checkSvg() + ' ' + t('leftAt') : LFCX.icon('in', 20) + ' ' + t('checkIn')}</button>`}
+        <button class="more-btn" data-act="rowmenu" data-v="${k.id}" aria-label="${t('moreFor')} ${esc(k.first)}" aria-haspopup="true">⋯</button></div></div>`;
     }).join('')}</div>`;
   }
 
@@ -258,7 +272,7 @@
     const r = S.settings;
     return `
     <div class="row between"><h2 class="sec" style="margin:4px 0">${t('money')}</h2>
-      <button class="btn primary" data-act="genweek" ${billed ? 'disabled' : ''}>${billed ? t('weekDone') : t('genWeek')}</button></div>
+      <button class="btn primary ${billed ? '' : 'glow'}" data-act="genweek" ${billed ? 'disabled' : ''}>${billed ? t('weekDone') : t('genWeek')}</button></div>
     <div class="grid" style="margin-top:12px">
       <div class="card kpi"><div class="big ${owed ? 'bad' : 'ok'}">${money(owed)}</div><div class="lbl">${t('owed')}</div></div>
       <div class="card kpi"><div class="big">${money(got)}</div><div class="lbl">${t('collected')}</div></div>
@@ -295,7 +309,7 @@
       <div class="grid"><div class="card kpi"><div class="big ${bal > 0 ? 'bad' : 'ok'}">${money(bal)}</div><div class="lbl">${t('balance')}${o ? ' · ' + o.days + ' ' + t('daysLate') : ''}</div>
         ${o && o.late ? `<button class="btn small" style="margin-top:8px" data-act="latefee" data-v="${id}">${t('lateFeeBtn')} (${money(S.settings.latePayFee)})</button>` : ''}</div>
       <div class="card"><b>${t('parentLink')}</b><p style="word-break:break-all;font-size:13px;margin:6px 0" class="muted">${esc(link)}</p><p style="margin:0 0 8px">${t('pinL')}: <b>${esc(f.pin)}</b></p>
-        <div class="row"><button class="btn small" data-act="copylink" data-v="${esc(link)}">${t('copy')}</button><a class="btn small" style="text-decoration:none;color:inherit" href="${esc(link)}" target="_blank" rel="noopener">${t('open')}</a></div></div></div>
+        <div class="row"><button class="btn small copy-btn" data-act="copylink" data-v="${esc(link)}">${LFCX.icon('copy', 16)}<span>${t('copy')}</span></button><a class="btn small" style="text-decoration:none;color:inherit" href="${esc(link)}" target="_blank" rel="noopener">${t('open')}</a></div></div></div>
       <fieldset style="margin-top:14px"><legend>${t('recPay')}</legend><div class="fgrid">
         <label class="f">${t('amount')}<input class="in" type="number" min="0" step="0.01" id="pay-amt" value="${bal > 0 ? bal : ''}"></label>
         <label class="f">${t('method')}<select class="in" id="pay-m"><option value="cash">${t('cash')}</option><option value="check">${t('check')}</option><option value="ach">${t('ach')}</option><option value="card">${t('card')}</option></select></label>
@@ -338,11 +352,19 @@
     });
   }
 
-  function render() {
+  function render(swap) {
+    if (!TABS_OK().includes(tab)) tab = 'home';
     renderChrome();
-    const v = { today: viewToday, kids: viewKids, money: viewMoney, enroll: viewEnroll, inspect: viewInspect, staff: viewStaff }[tab];
-    $('#view').innerHTML = v();
+    const core = { today: viewToday, kids: viewKids, money: viewMoney, enroll: viewEnroll, inspect: viewInspect, staff: viewStaff };
+    const views = Object.assign({}, core, LFCX.views);
+    const view = $('#view');
+    const c = ctx();
+    view.innerHTML = (LFCX.top[tab] ? LFCX.top[tab](c) : '') + (LFCX.views[tab] ? LFCX.views[tab](c) : views[tab]()) + (LFCX.extra[tab] ? LFCX.extra[tab](c) : '');
+    if (swap) { view.classList.remove('swap'); void view.offsetWidth; view.classList.add('swap'); }
+    LFCX.after(c, view);
+    flashKid = null;
   }
+  let flashKid = null;
 
   /* ---------- child profile dialog ---------- */
   function openKid(id) {
@@ -364,6 +386,12 @@
         <label class="row" style="gap:8px;font-weight:700;margin-top:20px"><input type="checkbox" name="potty" ${k.potty ? 'checked' : ''} style="width:22px;height:22px"> ${t('potty')}</label>
         <label class="row" style="gap:8px;font-weight:700;margin-top:20px"><input type="checkbox" name="photoOk" ${k.photoOk ? 'checked' : ''} style="width:22px;height:22px"> ${t('photoOk')}</label>
       </div><label class="f" style="margin-top:10px">${t('notes')}<textarea class="in" name="notes">${esc(k.notes)}</textarea></label></fieldset>
+      <fieldset><legend>${t('allergies')} / ${t('schedTitle')}</legend>
+        <div class="chips">${LFC.ALLERGENS.map(a => `<label><input type="checkbox" name="alg" value="${a}" ${(k.allergens || []).includes(a) ? 'checked' : ''}>${T[lang].al[a]}</label>`).join('')}</div>
+        <div style="margin:10px 0 4px;font-weight:700;font-size:14px">${t('schedDays')}</div>
+        <div class="chips">${[1, 2, 3, 4, 5].map(d => `<label><input type="checkbox" name="sday" value="${d}" ${(k.schedule ? k.schedule.days : [1, 2, 3, 4, 5]).includes(d) ? 'checked' : ''}>${T[lang].days[d].slice(0, 3)}</label>`).join('')}</div>
+        <div class="fgrid"><label class="f">${t('arriveL')}<input class="in" type="time" name="sin" value="${esc(k.schedule ? k.schedule.in : '08:00')}"></label>
+        <label class="f">${t('leaveL')}<input class="in" type="time" name="sout" value="${esc(k.schedule ? k.schedule.out : '17:30')}"></label></div></fieldset>
       <fieldset><legend>${t('family')}</legend><div class="fgrid">
         <label class="f">${t('name')}<input class="in" name="fname" value="${esc(fam.name)}"></label>
         <label class="f">${t('phone')}<input class="in" name="fphone" type="tel" value="${esc(fam.phone)}"></label>
@@ -391,7 +419,7 @@
       e.preventDefault();
       const f = new FormData(form);
       k.first = f.get('first').trim(); k.last = f.get('last').trim(); k.dob = f.get('dob'); k.group = f.get('group');
-      k.allergies = f.get('allergies').trim(); k.potty = !!f.get('potty'); k.notes = f.get('notes').trim(); k.plan = f.get('plan'); k.photoOk = !!f.get('photoOk');
+      k.allergies = f.get('allergies').trim(); k.potty = !!f.get('potty'); k.notes = f.get('notes').trim(); k.plan = f.get('plan'); k.photoOk = !!f.get('photoOk'); k.allergens = f.getAll('alg'); k.schedule = { days: f.getAll('sday').map(Number), in: f.get('sin') || '08:00', out: f.get('sout') || '17:30' };
       k.pickups = [...form.querySelectorAll('[data-pick]')].map(r => ({ name: r.querySelector('[name=pn]').value.trim(), rel: r.querySelector('[name=pr]').value.trim(), phone: r.querySelector('[name=pp]').value.trim() })).filter(p => p.name);
       k.emergency = { name: f.get('ename').trim(), phone: f.get('ephone').trim(), address: f.get('eaddr').trim() };
       k.outOfArea = { name: f.get('oname').trim(), phone: f.get('ophone').trim() };
@@ -431,12 +459,14 @@
 
   /* ---------- events ---------- */
   document.addEventListener('click', (e) => {
+    if (!e.target.closest('.menu-pop') && !e.target.closest('[data-act="rowmenu"]')) document.querySelectorAll('.menu-pop').forEach(m => m.remove());
     const b = e.target.closest('[data-act]'); if (!b) return;
+    if (LFCX.actions[b.dataset.act]) { LFCX.actions[b.dataset.act](ctx(), b.dataset.v, b, e); return; }
     const a = b.dataset.act, v = b.dataset.v;
-    if (a === 'tab') { tab = v; render(); $('#view').focus(); window.scrollTo(0, 0); }
+    if (a === 'tab') { LFCX.closeSheet(); tab = v; history.replaceState(null, '', '#' + v); render(true); $('#view').focus({ preventScroll: true }); window.scrollTo(0, 0); }
     else if (a === 'lang') { lang = v; try { localStorage.setItem('lfc-admin-lang', v); } catch (x) { } render(); if (!$('#kiosk').hidden) kioskRender(); }
-    else if (a === 'in') { checkIn(v, t('staffAction')); render(); }
-    else if (a === 'out') { checkOut(v, t('staffAction')); render(); }
+    else if (a === 'in') { checkIn(v, t('staffAction')); flashKid = v; render(); toast(t('checkedInT')); }
+    else if (a === 'out') { checkOut(v, t('staffAction')); flashKid = v; render(); toast(t('checkedOutT')); }
     else if (a === 'kid') openKid(v);
     else if (a === 'addkid') openKid(null);
     else if (a === 'close') $('#dlg').close();
@@ -461,7 +491,7 @@
     else if (a === 'latefee') { S.ledger.push({ id: LFC.uid(), familyId: v, date: todayStr(), type: 'late_payment', amount: S.settings.latePayFee, desc: 'Multa por pago tarde' }); persist(); toast(t('charged')); openFamily(v); render(); }
     else if (a === 'recpay') { const amt = Math.round(parseFloat($('#pay-amt').value) * 100) / 100; if (amt > 0) { const m = $('#pay-m').value; S.ledger.push({ id: LFC.uid(), familyId: v, date: todayStr(), type: 'payment', amount: -amt, method: m, desc: 'Pago registrado', fee: LFC.processingFee(amt, m) }); persist(); toast(t('saved')); openFamily(v); render(); } }
     else if (a === 'sendmsg') { const txt = $('#msg-t').value.trim(); if (txt) { S.messages.push({ id: LFC.uid(), familyId: v, from: 'staff', at: new Date().toISOString(), text: txt }); persist(); openFamily(v); } }
-    else if (a === 'copylink') { (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(t('copied')), () => toast(v)); }
+    else if (a === 'copylink') { (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => LFCX.copied(b, t('copied')), () => toast(v)); }
     else if (a === 'train') { const s = S.staff.find(x => x.id === v); s.training = Math.min(40, s.training + 1); persist(); render(); }
     else if (a === 'addstaff') { const n = prompt(t('name')); if (n) { S.staff.push({ id: LFC.uid(), name: n.trim(), role: 'caregiver', cpr: '', bg: '', training: 0, onDuty: false }); persist(); render(); } }
     else if (a === 'reset') { if (confirm(t('resetQ'))) { LFC.reset(); S = LFC.load(); render(); } }
@@ -492,6 +522,7 @@
   });
   document.addEventListener('change', (e) => {
     const el = e.target;
+    if (el.dataset && LFCX.changes[el.dataset.act]) { LFCX.changes[el.dataset.act](ctx(), el.dataset.v, el); return; }
     if (el.dataset.act === 'stage') { const l = S.leads.find(x => x.id === el.dataset.v); l.stage = el.value; persist(); render(); }
     else if (el.dataset.act === 'duty') { const s = S.staff.find(x => x.id === el.dataset.v); s.onDuty = el.checked; persist(); render(); }
     else if (el.dataset.act === 'leadnote') { const l = S.leads.find(x => x.id === el.dataset.v); l.notes = el.value; persist(); toast(t('saved')); }
@@ -505,6 +536,7 @@
     if (e.target.id === 'kid-q') { kidFilter = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#kid-q'); q.focus(); q.setSelectionRange(pos, pos); }
   });
 
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== tab) { tab = h; render(true); } });
   window.addEventListener('storage', (e) => { if (e.key === 'lfc-admin-v1' && !$('#dlg').open && $('#kiosk').hidden) { S = LFC.load(); render(); } });
   render();
 })();
