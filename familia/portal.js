@@ -14,7 +14,7 @@
   const T = {
     es: {
       demo: 'DEMO: datos de ejemplo. Ningún pago es real.', bad: 'Este link no es válido o ya no está activo. Pide uno nuevo a Little Farm.',
-      pinT: 'Escribe el PIN de tu familia', pinGo: 'Entrar', pinBad: 'PIN incorrecto', pinLock: 'Demasiados intentos. Espera un minuto.', pinHint: 'Demo: el PIN de la Familia García es 1234',
+      pinT: 'Escribe el PIN de tu familia', pinGo: 'Entrar', pinBad: 'PIN incorrecto', pinLock: 'Demasiados intentos. Espera un minuto.', pinHint: 'Demo: PIN de ejemplo 1234, 2468, 1357 o 9999', secLbl: 'Secciones', welcome: 'Tu link privado de familia',
       today: 'Hoy', pay: 'Pagos', notice: 'Avisos', msgs: 'Mensajes', sign: 'Firmas',
       here: 'En Little Farm desde', left: 'Salió a las', notYet: 'Todavía no llega', arrived: 'Llegó', leftT: 'Salió', none: 'Aún no hay notas de este día.',
       prev: 'Día anterior', next: 'Día siguiente', samplePhoto: 'Foto de ejemplo', noPhoto: 'Sin permiso de fotos: no se comparten fotos de este niño.',
@@ -34,7 +34,7 @@
     },
     en: {
       demo: 'DEMO: sample data. No payment is real.', bad: 'This link is not valid or no longer active. Ask Little Farm for a new one.',
-      pinT: 'Enter your family PIN', pinGo: 'Enter', pinBad: 'Wrong PIN', pinLock: 'Too many tries. Wait a minute.', pinHint: 'Demo: the García family PIN is 1234',
+      pinT: 'Enter your family PIN', pinGo: 'Enter', pinBad: 'Wrong PIN', pinLock: 'Too many tries. Wait a minute.', pinHint: 'Demo: sample PINs 1234, 2468, 1357 or 9999', secLbl: 'Sections', welcome: 'Your private family link',
       today: 'Today', pay: 'Payments', notice: 'Notices', msgs: 'Messages', sign: 'Sign',
       here: 'At Little Farm since', left: 'Left at', notYet: 'Not here yet', arrived: 'Arrived', leftT: 'Left', none: 'No notes for this day yet.',
       prev: 'Previous day', next: 'Next day', samplePhoto: 'Sample photo', noPhoto: 'No photo permission: no photos are shared for this child.',
@@ -82,9 +82,12 @@
     : `<svg class="photo" viewBox="0 0 420 220" role="img" aria-label="${t('samplePhoto')}"><rect width="420" height="220" fill="#FBE3B0"/><rect y="140" width="420" height="80" fill="#8A5A3A"/><path d="M80 140v-40M80 110c-20-6-24-20-24-20 18 0 24 14 24 20zM80 104c18-8 26-22 26-22-20 0-26 16-26 22z" stroke="#3E6330" stroke-width="4" fill="#4F7A3A"/><path d="M200 140v-50M200 104c-22-6-26-22-26-22 20 0 26 16 26 22zM200 96c20-8 28-24 28-24-22 0-28 18-28 24z" stroke="#3E6330" stroke-width="4" fill="#4F7A3A"/><path d="M320 140v-30M320 116c-14-4-16-14-16-14 12 0 16 10 16 14z" stroke="#3E6330" stroke-width="4" fill="#4F7A3A"/><text x="16" y="30" font-family="Nunito" font-weight="800" font-size="16" fill="#2B2A26">${t('samplePhoto')}</text></svg>`;
 
   /* ---------- PIN gate (demo: checked in the browser; the real version checks on the server) ---------- */
+  const LK = 'lfc-pin-' + tok.slice(-6);
   let tries = 0, lockedUntil = 0;
+  try { const v = JSON.parse(localStorage.getItem(LK) || '{}'); tries = v.tries || 0; lockedUntil = v.until || 0; } catch (e) { }
+  const saveTries = () => { try { localStorage.setItem(LK, JSON.stringify({ tries, until: lockedUntil })); } catch (e) { } };
   function viewPin(msg) {
-    return `<div class="pinbox card"><h1 style="font-size:28px">${esc(fam.name)}</h1><p>${msg ? `<b class="bad">${esc(msg)}</b>` : t('pinT')}</p>
+    return `<div class="pinbox card"><h1 style="font-size:28px">${t('welcome')}</h1><p>${msg ? `<b class="bad">${esc(msg)}</b>` : t('pinT')}</p>
       <form id="pinform"><label class="f" style="text-align:left">PIN<input class="in" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" required style="font-size:28px;text-align:center;letter-spacing:10px"></label>
       <button class="btn primary" style="width:100%;margin-top:12px" type="submit">${t('pinGo')}</button></form>
       <p class="muted" style="font-size:13px">${t('pinHint')}</p></div>`;
@@ -125,7 +128,7 @@
       ${fam.subsidy && fam.subsidy.active ? `<div class="row between" style="margin-top:6px"><span>${t('subsidy')}</span><span class="ok">-${money(fam.subsidy.weekly)}</span></div>` : ''}
       <label class="f" style="margin-top:14px">${t('autopay')}<select class="in" data-act="auto"><option value="">${t('autoOff')}</option><option value="ach" ${fam.autopay === 'ach' ? 'selected' : ''}>${t('autoOn')} ${t('ach')}</option><option value="card" ${fam.autopay === 'card' ? 'selected' : ''}>${t('autoOn')} ${t('card')}</option></select></label></div>
     <h2 class="sec">${t('history')}</h2>
-    <div class="tbl"><table><tbody>${led.map(e => `<tr><td>${new Date(e.date + 'T12:00:00').toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric' })}</td><td>${esc(e.desc)}</td><td style="text-align:right;font-weight:800" class="${e.amount < 0 ? 'ok' : ''}">${money(e.amount)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="tbl"><table><tbody>${led.map(e => `<tr><td>${new Date(e.date + 'T12:00:00').toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric' })}</td><td>${esc(LFC.descOf(S, e, lang))}</td><td style="text-align:right;font-weight:800" class="${e.amount < 0 ? 'ok' : ''}">${money(e.amount)}</td></tr>`).join('')}</tbody></table></div>
     <div class="row" style="margin-top:14px"><button class="btn" data-act="stmt">${t('stmt')} ${year}</button></div>
     <div id="stmt"></div>`;
   }
@@ -148,7 +151,7 @@
 
   function viewMsgs() {
     const msgs = S.messages.filter(m => m.familyId === fam.id);
-    return `<div class="list">${msgs.map(m => `<div style="align-self:${m.from === 'parent' ? 'flex-end' : 'flex-start'};max-width:85%;background:${m.from === 'parent' ? '#E6EEDC' : '#fff'};border:2px solid var(--line);border-radius:14px;padding:10px 14px">${m.urgent ? `<span class="pill bad">${t('urgent')}</span>` : ''}<div>${esc(half(m.text))}</div><div class="muted" style="font-size:12px">${m.from === 'staff' ? 'Little Farm · ' : ''}${fmtTime(m.at)}</div></div>`).join('') || `<div class="empty">${t('nothing')}</div>`}</div>
+    return `<div class="list">${msgs.map(m => `<div style="align-self:${m.from === 'parent' ? 'flex-end' : 'flex-start'};max-width:85%;background:${m.from === 'parent' ? '#E6EEDC' : '#fff'};border:2px solid var(--line);border-radius:14px;padding:10px 14px">${m.urgent ? `<span class="pill bad">${t('urgent')}</span>` : ''}<div>${esc(m.from === 'staff' ? half(m.text) : m.text)}</div><div class="muted" style="font-size:12px">${m.from === 'staff' ? 'Little Farm · ' : ''}${fmtTime(m.at)}</div></div>`).join('') || `<div class="empty">${t('nothing')}</div>`}</div>
       <form id="mform" class="row" style="margin-top:12px"><input class="in" name="m" style="flex:1" aria-label="${t('write')}" placeholder="${t('write')}" required><button class="btn primary" type="submit">${t('sendMsg')}</button></form>`;
   }
 
@@ -181,7 +184,8 @@
     document.querySelectorAll('[data-act="lang"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === lang)));
     const view = $('#view');
     if (!fam) { $('#fam-name').textContent = ''; $('#tabs').hidden = true; view.innerHTML = `<div class="pinbox card"><p>${t('bad')}</p></div>`; return; }
-    $('#fam-name').textContent = fam.name;
+    $('#fam-name').textContent = unlocked ? fam.name : '';
+    $('#tabs').setAttribute('aria-label', t('secLbl'));
     if (!unlocked) { $('#tabs').hidden = true; view.innerHTML = viewPin(); bindPin(); return; }
     const unsigned = S.incidents.filter(i => kids().some(k => k.id === i.kidId) && !i.signedBy).length;
     const bal = LFC.balanceOf(S, fam.id);
@@ -199,8 +203,8 @@
     $('#pinform').addEventListener('submit', (e) => {
       e.preventDefault();
       if (Date.now() < lockedUntil) { $('#view').innerHTML = viewPin(t('pinLock')); bindPin(); return; }
-      if ($('#pin').value === fam.pin) { unlocked = true; try { sessionStorage.setItem('lfc-unlock', tok); } catch (x) { } render(); }
-      else { tries++; if (tries >= 5) { lockedUntil = Date.now() + 60000; tries = 0; } $('#view').innerHTML = viewPin(Date.now() < lockedUntil ? t('pinLock') : t('pinBad')); bindPin(); }
+      if ($('#pin').value === fam.pin) { tries = 0; lockedUntil = 0; saveTries(); unlocked = true; try { sessionStorage.setItem('lfc-unlock', tok); } catch (x) { } render(); }
+      else { tries++; if (tries >= 5) { lockedUntil = Date.now() + 60000; tries = 0; } saveTries(); $('#view').innerHTML = viewPin(Date.now() < lockedUntil ? t('pinLock') : t('pinBad')); bindPin(); }
     });
   }
 
@@ -241,7 +245,7 @@
       const year = String(new Date().getFullYear());
       const paid = S.ledger.filter(e => e.familyId === fam.id && e.type === 'payment' && e.date.startsWith(year)).reduce((x, e) => x - e.amount, 0);
       const r = S.settings;
-      $('#stmt').innerHTML = `<div class="card" style="margin-top:14px"><h2>${t('stmt')} ${year}</h2><p><b>${esc(r.providerName)}</b><br>${esc(r.providerAddress)}<br>EIN: ${esc(r.ein)}</p>
+      $('#stmt').innerHTML = `<div class="card" style="margin-top:14px"><h2>${t('stmt')} ${year}</h2><p><b>${esc(r.providerName)}</b><br>${esc(r.providerAddress)}${/X/.test(r.ein || 'X') ? '' : '<br>EIN: ' + esc(r.ein)}</p>
         <p>${esc(fam.name)}: ${kids().map(k => esc(k.first + ' ' + k.last)).join(', ')}</p><p style="font-size:22px">${t('stmtPaid')} ${year}: <b>${money(paid)}</b></p><p class="muted" style="font-size:13px">${t('stmtNote')}</p>
         <button class="btn small noprint" onclick="window.print()">${t('print')}</button></div>`;
     }

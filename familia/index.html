@@ -7,9 +7,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#A8382B">
 <title>Little Farm Childcare · Familia</title>
-<link rel="stylesheet" href="../fonts/fonts.css?v=3">
-<link rel="stylesheet" href="../admin/admin.css?v=3">
-<link rel="stylesheet" href="../admin/ui.css?v=3">
+<link rel="stylesheet" href="../fonts/fonts.css?v=4">
+<link rel="stylesheet" href="../admin/admin.css?v=4">
+<link rel="stylesheet" href="../admin/ui.css?v=4">
 <style>
 .tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .tl li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
@@ -24,7 +24,8 @@
 .words{display:flex;flex-wrap:wrap;gap:8px}.word{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:800}.word span{display:block;font-weight:600;color:var(--muted);font-size:13px}
 .dom{border-top:1px solid var(--line);padding:10px 0}.dom:first-of-type{border-top:0}
 #view.swap{animation:viewIn .28s cubic-bezier(.22,1,.36,1)}
-#tabs:not([hidden]){display:flex}
+#tabs:not([hidden]){display:flex;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);scroll-snap-type:x proximity}
+#tabs button{scroll-snap-align:start}
 .top .brand{white-space:normal;min-width:0}.top .brand>div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
@@ -39,10 +40,11 @@
     <button data-act="lang" data-v="es">ES</button><button data-act="lang" data-v="en">EN</button>
   </div>
 </header>
-<nav class="tabs" id="tabs" aria-label="Secciones" hidden></nav>
+<nav class="tabs" id="tabs" hidden></nav>
 <main id="view" tabindex="-1"></main>
+<p style="text-align:center;margin:0 0 30px"><a href="../privacidad.html">Privacidad / Privacy</a></p>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="../admin/data.js?v=3"></script>
-<script src="portal.js?v=3"></script>
+<script src="../admin/data.js?v=4"></script>
+<script src="portal.js?v=4"></script>
 </body>
 </html>

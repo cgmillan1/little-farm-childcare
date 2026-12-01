@@ -68,7 +68,7 @@
 
   /* ---------- billing and family features (added in v2 of the demo) ---------- */
   function weekStart(d) { const x = new Date(d); const wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return iso(x); }
-  function token() { let t = ''; const c = 'abcdefghjkmnpqrstuvwxyz23456789'; for (let i = 0; i < 22; i++) t += c[Math.floor(Math.random() * c.length)]; return t; }
+  function token() { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; const a = new Uint32Array(26); crypto.getRandomValues(a); let t = ''; for (let i = 0; i < 26; i++) t += c[a[i] % c.length]; return t; }
 
   function upgrade(s) {
     if (s.billing) return s;
@@ -123,6 +123,29 @@
     return s;
   }
 
+  // ledger lines are shown in the reader's language (stored text may be Spanish)
+  function descOf(s, e, lang) {
+    const en = lang === 'en'; const k = e.kidId ? s.kids.find(x => x.id === e.kidId) : null;
+    const disc = (String(e.desc || '').match(/-\$[\d.]+/) || [])[0];
+    const mins = (String(e.desc || '').match(/\((\d+) min\)/) || [])[1];
+    const day = (String(e.desc || '').match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+    switch (e.type) {
+      case 'tuition': return (en ? 'Tuition ' : 'Colegiatura ') + (k ? k.first : '') + (disc ? (en ? ' (sibling discount ' : ' (desc. hermanos ') + disc + ')' : '');
+      case 'subsidy': return en ? 'DWS subsidy (paid directly)' : 'Subsidio DWS (pago directo)';
+      case 'registration': return en ? 'Registration' : 'Inscripción';
+      case 'late_pickup': return (en ? 'Late pickup ' : 'Recogida tarde ') + (k ? k.first : '') + (day ? ' ' + day : '') + (mins ? ' (' + mins + ' min)' : '');
+      case 'late_payment': return en ? 'Late payment fee' : 'Multa por pago tarde';
+      case 'payment': {
+        const d = String(e.desc || '');
+        if (/Autopay/.test(d)) return 'Autopay';
+        if (/Inscrip/.test(d)) return en ? 'Registration payment' : 'Pago de inscripción';
+        if (/l[ií]nea|Online/i.test(d)) return en ? 'Online payment' : 'Pago en línea';
+        if (/persona/.test(d)) return en ? 'In-person payment' : 'Pago en persona';
+        return en ? 'Payment recorded' : 'Pago registrado';
+      }
+      default: return e.desc || '';
+    }
+  }
   function familyKids(s, famId) { return s.kids.filter(k => k.active && k.familyId === famId); }
   function balanceOf(s, famId, upToDate) { return s.ledger.filter(e => e.familyId === famId && (!upToDate || e.date <= addDays(new Date(upToDate + 'T12:00:00'), 6).toISOString().slice(0, 10))).reduce((a, e) => a + e.amount, 0); }
   function weekCharges(s, famId) {
@@ -273,5 +296,5 @@
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }
   function reset() { try { localStorage.removeItem(KEY); } catch (e) { } }
 
-  window.LFC = { load, save, reset, uid, iso, addDays, weekStart, familyKids, balanceOf, weekCharges, chargeWeek, processingFee, latePickups, overdue, token, ALLERGENS, forecast, menuConflicts, hoursThisWeek };
+  window.LFC = { load, save, reset, uid, iso, addDays, weekStart, familyKids, balanceOf, weekCharges, chargeWeek, processingFee, latePickups, overdue, token, descOf, ALLERGENS, forecast, menuConflicts, hoursThisWeek };
 })();

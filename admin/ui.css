@@ -135,3 +135,5 @@ dialog::backdrop{backdrop-filter:blur(3px)}
 .brand{white-space:nowrap}
 @media (max-width:640px){#t-admin{display:none}.kpis-3 .kpi{padding:12px}.kpis-3 .kpi .big{font-size:24px}.kpis-3 .lbl{font-size:13px}.ratio-rule{display:none}.hide-sm{display:none}}
 @media (max-width:640px){.top{padding:10px 12px;gap:8px}.sos span{display:none}.sos{padding:8px 12px}.top-actions{gap:8px}}
+
+.month-chips button{min-height:44px}

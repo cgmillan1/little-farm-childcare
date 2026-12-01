@@ -144,6 +144,7 @@
     document.documentElement.lang = lang;
     $('#demo-bar').textContent = t('demo');
     $('#t-admin').textContent = t('admin');
+    document.querySelector('.skip').textContent = t('skip'); $('#side').setAttribute('aria-label', t('menuLbl')); $('#bottom').setAttribute('aria-label', t('sectionsLbl'));
     $('#kiosk-open').textContent = t('kiosk');
     $('#sos-btn').innerHTML = LFCX.icon('sos', 18) + '<span>' + esc(t('sosBtn')) + '</span>'; $('#sos-btn').setAttribute('aria-label', t('sosBtn'));
     document.querySelectorAll('[data-act="lang"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === lang)));
@@ -319,7 +320,7 @@
         <label class="f">${t('subsidyL')}<input class="in" type="number" min="0" data-act="famsub" data-v="${id}" value="${f.subsidy && f.subsidy.active ? f.subsidy.weekly : 0}"></label></div></fieldset>
       <fieldset><legend>${t('messages')}</legend><div class="list" style="max-height:220px;overflow:auto">${msgs.map(m => `<div style="align-self:${m.from === 'staff' ? 'flex-end' : 'flex-start'};max-width:85%;background:${m.from === 'staff' ? '#E6EEDC' : '#fff'};border:2px solid var(--line);border-radius:14px;padding:8px 12px"><div>${esc(m.text)}</div><div class="muted" style="font-size:12px">${fmtDate(m.at.slice(0, 10))} ${fmtTime(m.at)}</div></div>`).join('') || '<div class="empty">·</div>'}</div>
         <div class="row" style="margin-top:8px"><input class="in" id="msg-t" style="flex:1" aria-label="${t('reply')}" placeholder="${t('reply')}"><button class="btn" data-act="sendmsg" data-v="${id}">${t('send')}</button></div></fieldset>
-      <fieldset><legend>${t('history')}</legend><div class="tbl" style="max-height:260px"><table><tbody>${led.map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.desc)}${e.method ? ' · ' + t(e.method) : ''}</td><td style="text-align:right;font-weight:800" class="${e.amount < 0 ? 'ok' : ''}">${money(e.amount)}</td></tr>`).join('')}</tbody></table></div></fieldset>
+      <fieldset><legend>${t('history')}</legend><div class="tbl" style="max-height:260px"><table><tbody>${led.map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(LFC.descOf(S, e, lang))}${e.method ? ' · ' + t(e.method) : ''}</td><td style="text-align:right;font-weight:800" class="${e.amount < 0 ? 'ok' : ''}">${money(e.amount)}</td></tr>`).join('')}</tbody></table></div></fieldset>
       <div class="row"><button class="btn" data-act="stmt" data-v="${id}">${t('yearStmt')} ${year}</button></div>`;
     if (!$('#dlg').open) $('#dlg').showModal();
   }
@@ -330,7 +331,7 @@
     const r = S.settings;
     $('#dlg-body').innerHTML = `<div class="row between noprint" style="margin-bottom:10px"><button class="btn small" data-act="fam" data-v="${id}">←</button><button class="btn small primary" data-act="print">${t('print')}</button></div>
       <div class="card"><h2>${t('stmtTitle')} ${year}</h2>
-      <p><b>${esc(r.providerName)}</b><br>${esc(r.providerAddress)}<br>EIN: ${esc(r.ein)}</p>
+      <p><b>${esc(r.providerName)}</b><br>${esc(r.providerAddress)}${/X/.test(r.ein || 'X') ? '' : '<br>EIN: ' + esc(r.ein)}</p>
       <p><b>${t('family')}:</b> ${esc(f.name)}<br><b>${t('kids')}:</b> ${LFC.familyKids(S, id).map(k => esc(kidName(k)) + ' (' + fmtDate(k.dob) + ')').join(', ')}</p>
       <p style="font-size:22px">${t('stmtPaid')} ${year}: <b>${money(paid)}</b></p>
       <p class="muted" style="font-size:13px">${t('stmtNote')}</p></div>`;
@@ -442,11 +443,11 @@
     const el = $('#kiosk');
     if (!kFam) {
       el.innerHTML = `<button class="btn exit" data-act="kexit">${t('kExit')}</button>
-        <h1>${t('kTitle')}</h1><p style="font-size:20px;margin:0">${msg ? esc(msg) : kMode === 'pin' ? t('kText') : t('kCodeT')}</p>
-        <div class="pin-dots" aria-label="PIN">${(kMode === 'pin' ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5]).map(i => `<span class="${i < pin.length ? 'on' : ''}"></span>`).join('')}</div>
+        <h1>${t('kTitle')}</h1><p style="font-size:20px;margin:0">${msg ? esc(msg) : kMode === 'pin' ? t('kText') : kMode === 'owner' ? t('kOwner') : t('kCodeT')}</p>
+        <div class="pin-dots" aria-label="PIN">${(kMode === 'code' ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3]).map(i => `<span class="${i < pin.length ? 'on' : ''}"></span>`).join('')}</div>
         <div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(n => n === '' ? '<span></span>' : `<button data-act="key" data-v="${n}" aria-label="${n === '⌫' ? 'Borrar' : n}">${n}</button>`).join('')}</div>
-        <button class="btn" style="background:transparent;color:#fff;border-color:#fff" data-act="kmode">${kMode === 'pin' ? t('kCode') : '← PIN'}</button>
-        <p style="opacity:.8;font-size:14px">${kMode === 'pin' ? t('kDemo') : ''}</p>`;
+        <button class="btn" style="background:transparent;color:#fff;border-color:#fff" data-act="kmode">${kMode === 'pin' ? t('kCode') : '← ' + t('kBack')}</button>
+        <p style="opacity:.8;font-size:14px">${kMode === 'pin' ? t('kDemo') : kMode === 'owner' ? t('kOwnerDemo') : ''}</p>`;
     } else {
       const kids = activeKids().filter(k => k.familyId === kFam.id);
       el.innerHTML = `<button class="btn exit" data-act="kexit">${t('kExit')}</button>
@@ -495,11 +496,16 @@
     else if (a === 'train') { const s = S.staff.find(x => x.id === v); s.training = Math.min(40, s.training + 1); persist(); render(); }
     else if (a === 'addstaff') { const n = prompt(t('name')); if (n) { S.staff.push({ id: LFC.uid(), name: n.trim(), role: 'caregiver', cpr: '', bg: '', training: 0, onDuty: false }); persist(); render(); } }
     else if (a === 'reset') { if (confirm(t('resetQ'))) { LFC.reset(); S = LFC.load(); render(); } }
-    else if (a === 'kiosk') { adminLang = lang; $('#kiosk').hidden = false; kioskReset(); }
-    else if (a === 'kexit') { if (adminLang) lang = adminLang; $('#kiosk').hidden = true; render(); }
+    else if (a === 'kiosk') { adminLang = lang; $('#kiosk').hidden = false; LFCX.inert(true); kioskReset(); }
+    else if (a === 'kexit') { kMode = 'owner'; pin = ''; kFam = null; kioskRender(); }
     else if (a === 'key') {
-      const need = kMode === 'pin' ? 4 : 6;
+      const need = kMode === 'code' ? 6 : 4;
       if (v === '⌫') pin = pin.slice(0, -1); else if (pin.length < need) pin += v;
+      if (kMode === 'owner' && pin.length === 4) {
+        if (pin === (S.settings.ownerPin || '0000')) { if (adminLang) lang = adminLang; $('#kiosk').hidden = true; LFCX.inert(false); kMode = 'pin'; pin = ''; render(); }
+        else { kMode = 'owner'; pin = ''; kioskRender(t('kWrong')); }
+        return;
+      }
       if (kMode === 'code' && pin.length === 6) {
         const n = todayNotices().find(x => x.type === 'pickup' && x.code === pin && !x.used);
         if (n && isHere(n.kidId)) { checkOut(n.kidId, n.who + ' (' + t('code') + ')'); n.used = true; persist(); const k = S.kids.find(x => x.id === n.kidId); kioskReset(); kioskRender(t('kCodeOk') + ': ' + k.first + ' ✓'); setTimeout(() => kioskReset(), 2500); }
@@ -536,6 +542,11 @@
     if (e.target.id === 'kid-q') { kidFilter = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#kid-q'); q.focus(); q.setSelectionRange(pos, pos); }
   });
 
+  document.addEventListener('keydown', (e) => {
+    if ($('#kiosk').hidden || kFam) return;
+    if (/^[0-9]$/.test(e.key)) { const b = document.querySelector(`#kiosk [data-act="key"][data-v="${e.key}"]`); if (b) b.click(); }
+    else if (e.key === 'Backspace') { const b = document.querySelector('#kiosk [data-act="key"][data-v="⌫"]'); if (b) b.click(); }
+  });
   window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== tab) { tab = h; render(true); } });
   window.addEventListener('storage', (e) => { if (e.key === 'lfc-admin-v1' && !$('#dlg').open && $('#kiosk').hidden) { S = LFC.load(); render(); } });
   render();

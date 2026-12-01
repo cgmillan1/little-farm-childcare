@@ -4,6 +4,7 @@
   const X = window.LFCX = { T: { es: {}, en: {} }, views: {}, top: {}, extra: {}, actions: {}, changes: {} };
 
   Object.assign(X.T.es, {
+    skip: 'Saltar al contenido', menuLbl: 'Menú', sectionsLbl: 'Secciones', kOwner: 'PIN del dueño para salir', kOwnerDemo: 'Demo: el PIN del dueño es 0000', kBack: 'Volver',
     sosBtn: 'Emergencia', moreFor: 'Más opciones para', checkedInT: 'Entrada registrada', checkedOutT: 'Salida registrada',
     g_daily: 'Día a día', g_people: 'Personas', g_office: 'Oficina',
     nav_home: 'Inicio', nav_today: 'Hoy', nav_kids: 'Niños', nav_money: 'Pagos', nav_more: 'Más', nav_enroll: 'Inscripciones', nav_menu: 'Menú', nav_journal: 'Diario', nav_staff: 'Personal', nav_business: 'Negocio', nav_safety: 'Seguridad', nav_inspect: 'Inspección',
@@ -43,6 +44,7 @@
     schedTitle: 'Horario esperado', schedDays: 'Días', arriveL: 'Llega', leaveL: 'Sale'
   });
   Object.assign(X.T.en, {
+    skip: 'Skip to content', menuLbl: 'Menu', sectionsLbl: 'Sections', kOwner: 'Owner PIN to exit', kOwnerDemo: 'Demo: the owner PIN is 0000', kBack: 'Back',
     sosBtn: 'Emergency', moreFor: 'More options for', checkedInT: 'Checked in', checkedOutT: 'Checked out',
     g_daily: 'Day to day', g_people: 'People', g_office: 'Office',
     nav_home: 'Home', nav_today: 'Today', nav_kids: 'Children', nav_money: 'Billing', nav_more: 'More', nav_enroll: 'Enrollment', nav_menu: 'Menu', nav_journal: 'Journal', nav_staff: 'Staff', nav_business: 'Business', nav_safety: 'Safety', nav_inspect: 'Inspection',
@@ -141,6 +143,7 @@
     };
   };
 
+  X.inert = (on) => { ['.shell', '#bottom', '#demo-bar', '.skip'].forEach(sel => { const el = document.querySelector(sel); if (el) el.inert = !!on; }); };
   X.closeSheet = () => { const s = document.getElementById('sheet'); if (s) { s.hidden = true; document.getElementById('sheet-back').hidden = true; } };
 
   X.copied = (btn, txt) => {
@@ -195,7 +198,7 @@
     const jDone = S.journal.filter(j => j.week === wk).length;
     const card = (title, icon, body, go, goLbl) => `<section class="card"><h3>${X.icon(icon, 20)} ${title}${go ? `<button class="link-btn more" data-act="tab" data-v="${go}">${goLbl} →</button>` : ''}</h3>${body}</section>`;
     return `
-    <div class="hello"><div><p class="muted" style="margin:0;font-weight:700;text-transform:capitalize">${new Date().toLocaleDateString(c.lang === 'es' ? 'es-MX' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+    <div class="hello"><div><p class="muted" style="margin:0;font-weight:700">${(s => s.charAt(0).toUpperCase() + s.slice(1))(new Date().toLocaleDateString(c.lang === 'es' ? 'es-MX' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}</p>
       <h1>${c.t(h < 12 ? 'hi_m' : h < 19 ? 'hi_a' : 'hi_e')}</h1></div>
       <button class="btn primary glow" data-act="kiosk">${X.icon('in', 18)} ${c.t('openKiosk')}</button></div>
     <div class="kpis">
@@ -259,10 +262,10 @@
   }
   X.actions.sos = (c) => {
     sos = { start: Date.now(), counted: new Set() };
-    const el = document.getElementById('sos'); el.hidden = false; sosRender(c); el.querySelector('button').focus();
+    const el = document.getElementById('sos'); el.hidden = false; X.inert(true); sosRender(c); el.querySelector('button').focus();
     clearInterval(X._clock); X._clock = setInterval(() => { const n = document.getElementById('sos-clock'); if (!n) return clearInterval(X._clock); const s = Math.floor((Date.now() - sos.start) / 1000); n.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000);
   };
-  X.actions.sosclose = () => { clearInterval(X._clock); document.getElementById('sos').hidden = true; };
+  X.actions.sosclose = () => { clearInterval(X._clock); document.getElementById('sos').hidden = true; X.inert(false); };
   X.actions.roll = (c, id) => { sos.counted.has(id) ? sos.counted.delete(id) : sos.counted.add(id); if (navigator.vibrate) navigator.vibrate(20); sosRender(c); };
   X.actions.sosnotify = (c) => {
     const fams = [...new Set(c.activeKids().filter(k => c.isHere(k.id)).map(k => k.familyId))];
