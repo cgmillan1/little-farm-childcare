@@ -407,8 +407,7 @@
         <label class="f">Email<input class="in" name="femail" type="email" value="${esc(fam.email)}"></label>
         <label class="f">${t('pin')}<input class="in" name="fpin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" value="${esc(fam.pin)}"></label>
       </div></fieldset>
-      <fieldset><legend>${t('pickups')}</legend><div id="picks" style="display:grid;gap:10px">${k.pickups.map(pickupRow).join('')}</div>
-        <button type="button" class="btn small" style="margin-top:10px" data-act="addpick">${t('addPickup')}</button></fieldset>
+      ${LFCX.pickupSummary(ctx(), k)}
       <fieldset><legend>${t('emergency')}</legend><div class="fgrid">
         <label class="f">${t('name')}<input class="in" name="ename" value="${esc(k.emergency.name)}"></label>
         <label class="f">${t('phone')}<input class="in" name="ephone" type="tel" value="${esc(k.emergency.phone)}"></label>
@@ -429,7 +428,7 @@
       const f = new FormData(form);
       k.first = f.get('first').trim(); k.last = f.get('last').trim(); k.dob = f.get('dob'); k.group = f.get('group');
       k.allergies = f.get('allergies').trim(); k.potty = !!f.get('potty'); k.notes = f.get('notes').trim(); k.plan = f.get('plan'); k.photoOk = !!f.get('photoOk'); k.allergens = f.getAll('alg'); k.schedule = { days: f.getAll('sday').map(Number), in: f.get('sin') || '08:00', out: f.get('sout') || '17:30' };
-      k.pickups = [...form.querySelectorAll('[data-pick]')].map(r => ({ name: r.querySelector('[name=pn]').value.trim(), rel: r.querySelector('[name=pr]').value.trim(), phone: r.querySelector('[name=pp]').value.trim(), photo: (r.querySelector('[name=pph]') || {}).value || '' })).filter(p => p.name);
+      /* pickups come from the family's people list (managed by parents) */
       k.emergency = { name: f.get('ename').trim(), phone: f.get('ephone').trim(), address: f.get('eaddr').trim() };
       k.outOfArea = { name: f.get('oname').trim(), phone: f.get('ophone').trim() };
       k.medicalPermission = !!f.get('medical');
@@ -488,7 +487,7 @@
       S.families.push(fam);
       const k = { id: LFC.uid(), first: '?', last: parts.slice(1).join(' ') || parts[0], dob: LFC.iso(LFC.addDays(new Date(), -365 * 3)), group: 'ponies', familyId: fam.id, potty: /s[ií]|yes/i.test(l.potty), allergies: '', notes: '', active: true, medicalPermission: false,
         pickups: [{ name: l.parent, rel: '', phone: fam.phone }], emergency: { name: '', phone: '', address: '' }, outOfArea: { name: '', phone: '' }, vaccine: { status: 'missing', expires: '' }, agreementSigned: null };
-      S.kids.push(k); l.kidId = k.id; persist(); toast(t('created')); tab = 'kids'; render(); openKid(k.id);
+      S.kids.push(k); l.kidId = k.id; fam.people = [{ id: LFC.uid(), name: l.parent, rel: '', phone: fam.phone, photo: '', kids: [k.id], addedBy: 'Little Farm', addedRole: 'staff', addedAt: new Date().toISOString(), consent: l.parent, expires: null, verified: false, active: true, history: [] }]; persist(); toast(t('created')); tab = 'kids'; render(); openKid(k.id);
     }
     else if (a === 'print') window.print();
     else if (a === 'kmode') { kMode = kMode === 'pin' ? 'code' : 'pin'; pin = ''; kioskRender(); }

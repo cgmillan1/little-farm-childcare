@@ -301,14 +301,48 @@
     if (s.notifs.length > 400) s.notifs = s.notifs.slice(-300);
   }
 
+
+  /* ---------- v5: pickup people managed by parents ---------- */
+  // Each family keeps its own list. A person can pick up only the kids the parent chose, until the end date.
+  // kid.pickups is derived from this list (do not edit it directly).
+  function peopleActive(p, today) { return p.active !== false && !p.suspended && (!p.expires || p.expires >= today); }
+  function syncPickups(s) {
+    const today = iso(new Date());
+    s.kids.forEach(k => {
+      const f = s.families.find(x => x.id === k.familyId);
+      k.pickups = (f && f.people ? f.people : []).filter(p => p.kids.includes(k.id) && peopleActive(p, today))
+        .map(p => ({ pid: p.id, name: p.name, rel: p.rel, phone: p.phone, photo: p.photo || '', verified: !!p.verified }));
+    });
+  }
+  function upgrade5(s) {
+    if (s.v5) { syncPickups(s); return s; }
+    const today = new Date();
+    s.families.forEach(f => {
+      f.people = f.people || [];
+      s.kids.filter(k => k.familyId === f.id).forEach(k => (k.pickups || []).forEach(p => {
+        if (!p.name) return;
+        let pr = f.people.find(x => x.name === p.name);
+        if (!pr) { pr = { id: uid(), name: p.name, rel: p.rel || '', phone: p.phone || '', photo: p.photo || '', kids: [], addedBy: f.name, addedRole: 'parent', addedAt: addDays(today, -40).toISOString(), consent: f.name, expires: null, verified: true, verifiedAt: addDays(today, -38).toISOString(), verifiedBy: 'Directora (ejemplo)', active: true, history: [] };
+          pr.history.push({ at: pr.addedAt, es: 'Agregada por ' + f.name, en: 'Added by ' + f.name }, { at: pr.verifiedAt, es: 'Identificación revisada por ' + pr.verifiedBy, en: 'ID checked by ' + pr.verifiedBy }); f.people.push(pr); }
+        if (!pr.kids.includes(k.id)) pr.kids.push(k.id);
+      }));
+    });
+    // a person a parent added yesterday, not yet verified (to show the flow)
+    const g = s.families.find(f => f.id === 'f1');
+    if (g) g.people.push({ id: uid(), name: 'Carlos Ruiz (ejemplo)', rel: 'Tío / Uncle', phone: '801-555-0177', photo: '', kids: ['k1', 'k2'], addedBy: 'Ana García', addedRole: 'parent', addedAt: addDays(today, -1).toISOString(), consent: 'Ana García', expires: iso(addDays(today, 30)), verified: false, active: true,
+      history: [{ at: addDays(today, -1).toISOString(), es: 'Agregada por Ana García (hasta ' + iso(addDays(today, 30)) + ')', en: 'Added by Ana García (until ' + iso(addDays(today, 30)) + ')' }] });
+    s.v5 = true; syncPickups(s); return s;
+  }
+
   function load() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     if (!s || s.v !== 1) { s = seed(); }
-    const fresh = !s.billing || !s.v3 || !s.v4;
+    const fresh = !s.billing || !s.v3 || !s.v4 || !s.v5;
     upgrade(s);
     upgrade3(s);
     upgrade4(s);
+    upgrade5(s);
     if (fresh) save(s);
     // pull requests sent from the public website form on this device
     try {
@@ -321,8 +355,8 @@
     return s;
   }
 
-  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }
+  function save(s) { if (s.v5) syncPickups(s); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } }
   function reset() { try { localStorage.removeItem(KEY); } catch (e) { } }
 
-  window.LFC = { load, save, reset, uid, iso, addDays, weekStart, familyKids, balanceOf, weekCharges, chargeWeek, processingFee, latePickups, overdue, token, descOf, notifyFamily, ALLERGENS, forecast, menuConflicts, hoursThisWeek };
+  window.LFC = { load, save, reset, uid, iso, addDays, weekStart, familyKids, balanceOf, weekCharges, chargeWeek, processingFee, latePickups, overdue, token, descOf, notifyFamily, syncPickups, peopleActive, ALLERGENS, forecast, menuConflicts, hoursThisWeek };
 })();

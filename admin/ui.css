@@ -157,3 +157,10 @@ dialog::backdrop{backdrop-filter:blur(3px)}
 .pick-row{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:10px}
 .pick-face{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;position:relative}
 @media (max-width:640px){.pick-row{flex-direction:column}.k-q{flex-direction:column;align-items:flex-start}}
+/* pickups review */
+.pu-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0;font-size:14px}
+.pu-dl dt{font-weight:800;color:var(--muted)}.pu-dl dd{margin:0}
+.pu-hist{margin:10px 0 0;padding-left:18px;font-size:14px}
+.pu-off{opacity:.7}
+.pill{display:inline-flex}
+.month-chips.pu button{text-transform:none}

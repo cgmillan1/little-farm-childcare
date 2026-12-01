@@ -28,6 +28,15 @@
       nTitle: 'Avisar a Little Farm', kid: 'Niño', type: 'Aviso', absent: 'No va hoy', late: 'Llega tarde', pickup: 'Lo recoge otra persona', time: 'Hora aproximada', who: 'Nombre de quien lo recoge', note: 'Nota (opcional)', send: 'Enviar aviso',
       codeT: 'Código de recogida', codeTxt: 'Dale este código a la persona. Lo escribe en la tablet de la entrada y solo sirve hoy, una vez. Debe traer identificación con foto.',
       sent: 'Aviso enviado', todayNotices: 'Avisos de hoy', write: 'Escribe un mensaje', sendMsg: 'Enviar',
+      peopleTab: 'Recogen', pTitle: 'Quién puede recoger', pTxt: 'Solo estas personas pueden recoger a tus hijos. La primera vez que alguien nuevo recoja, Little Farm le pedirá una identificación con foto.', pAdd: 'Agregar persona',
+      st1: 'Datos', st2: 'Foto', st3: 'Niños', st4: 'Firma', pName: 'Nombre completo', pRel: 'Parentesco', pPhone: 'Teléfono', rels: ['Mamá', 'Papá', 'Abuela', 'Abuelo', 'Tía', 'Tío', 'Niñera', 'Amiga o amigo', 'Otro'],
+      pPhotoT: 'Una foto de su cara', pPhotoTxt: 'Ayuda al personal a reconocerla. Toma la foto de frente y con buena luz.', pPhotoBtn: 'Tomar o subir foto', pPhotoChange: 'Cambiar foto', pPhotoSkip: 'Sin foto, el personal solo podrá comparar con su identificación.',
+      pKidsT: '¿A quién puede recoger?', pDur: '¿Por cuánto tiempo?', dAlways: 'Siempre, hasta que yo la quite', dToday: 'Solo hoy', dUntil: 'Hasta una fecha',
+      pSignT: 'Revisa y firma', pAuth: 'Autorizo a {name} a recoger a {kids} en Little Farm Childcare {dur}. Entiendo que deberá mostrar una identificación con foto en su primera recogida.', durAlways: 'hasta que yo lo cancele', durToday: 'solo hoy', durUntil: 'hasta el {d}',
+      pSignName: 'Escribe tu nombre completo para firmar', pAgree: 'Confirmo que soy el papá, la mamá o el tutor legal', pSave: 'Firmar y guardar', pNext: 'Continuar', pBack: 'Atrás', pCancel: 'Cancelar',
+      pDoneT: '¡Listo! {name} ya está autorizada', pDoneTxt: 'Little Farm ya la ve en su lista. En su primera recogida le pedirán una identificación con foto.', pAnother: 'Agregar otra persona', pDoneBtn: 'Listo',
+      sVer: 'Verificada por Little Farm', sNew: 'Se verifica en su primera recogida', sSusp: 'Suspendida por Little Farm', sExp: 'Venció', sUntil: 'Hasta el', sToday: 'Solo hoy', pEdit: 'Cambiar', pRemove: 'Quitar', pRemoveQ: '¿Quitar a {name}? Ya no podrá recoger a tus hijos.', pRemoveYes: 'Sí, quitar', pRemoved: 'Quitada',
+      pEditT: 'Cambiar permiso de {name}', pSaveEdit: 'Guardar cambios', pErrName: 'Escribe nombre completo y teléfono.', pErrKids: 'Elige al menos un niño.', pErrDate: 'Elige la fecha.', pErrSign: 'Escribe tu nombre completo y confirma.', pHist: 'Historial', pYou: 'Tú',
       newT: 'Nuevo', myQr: 'Tu QR de entrada', myQrTxt: 'Muéstralo a la cámara de la tablet de la entrada para registrar entrada y salida. No lo compartas: funciona como tu PIN.', pickT: 'Personas autorizadas para recoger', pickTxt: 'Para agregar o quitar a alguien, habla con Little Farm.', journal: 'Diario', menu: 'Menú', jWeek: 'Lo que aprendió esta semana', words: 'Palabras de la semana para practicar en casa', noJournal: 'La maestra todavía no escribe el diario de esta semana.', highlight: 'Momento de la semana', allergyHit: 'Atención: contiene {al}. A tu hijo le damos: {alt}', allergyNoAlt: 'Atención: contiene {al}. Le daremos otra opción.', urgent: 'Urgente',
       dom: { lang: 'Lenguaje', math: 'Matemáticas', science: 'Ciencia y naturaleza', social: 'Social y emocional', physical: 'Salud física', arts: 'Arte y creatividad' }, meals: { breakfast: 'Desayuno', lunch: 'Almuerzo', snack: 'Merienda' }, days: ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'], al: { peanut: 'cacahuate', treenut: 'nueces', dairy: 'lácteos', egg: 'huevo', gluten: 'gluten', soy: 'soya', fish: 'pescado', shellfish: 'mariscos', sesame: 'ajonjolí' },
       signT: 'Reportes para firmar', signTxt: 'Escribe tu nombre completo para firmar que recibiste este reporte.', fullName: 'Nombre completo', signBtn: 'Firmar', signed: 'Firmado por', nothing: 'No hay nada pendiente.', lock: 'Salir'
@@ -48,6 +57,15 @@
       nTitle: 'Let Little Farm know', kid: 'Child', type: 'Notice', absent: 'Not coming today', late: 'Coming late', pickup: 'Someone else picks up', time: 'About what time', who: 'Name of the person picking up', note: 'Note (optional)', send: 'Send notice',
       codeT: 'Pickup code', codeTxt: 'Give this code to the person. They type it on the tablet at the door. It works today only, once. They must bring a photo ID.',
       sent: 'Notice sent', todayNotices: 'Today\'s notices', write: 'Write a message', sendMsg: 'Send',
+      peopleTab: 'Pickup', pTitle: 'Who can pick up', pTxt: 'Only these people can pick up your children. The first time someone new picks up, Little Farm will ask for a photo ID.', pAdd: 'Add a person',
+      st1: 'Details', st2: 'Photo', st3: 'Children', st4: 'Sign', pName: 'Full name', pRel: 'Relationship', pPhone: 'Phone', rels: ['Mom', 'Dad', 'Grandma', 'Grandpa', 'Aunt', 'Uncle', 'Nanny', 'Friend', 'Other'],
+      pPhotoT: 'A photo of their face', pPhotoTxt: 'It helps the staff recognize them. Take it from the front with good light.', pPhotoBtn: 'Take or upload photo', pPhotoChange: 'Change photo', pPhotoSkip: 'Without a photo, staff can only compare with their ID.',
+      pKidsT: 'Who can they pick up?', pDur: 'For how long?', dAlways: 'Always, until I remove them', dToday: 'Today only', dUntil: 'Until a date',
+      pSignT: 'Review and sign', pAuth: 'I authorize {name} to pick up {kids} at Little Farm Childcare {dur}. I understand they must show a photo ID on their first pickup.', durAlways: 'until I cancel it', durToday: 'today only', durUntil: 'until {d}',
+      pSignName: 'Type your full name to sign', pAgree: 'I confirm I am the parent or legal guardian', pSave: 'Sign and save', pNext: 'Continue', pBack: 'Back', pCancel: 'Cancel',
+      pDoneT: 'Done! {name} is now authorized', pDoneTxt: 'Little Farm already sees them in its list. On their first pickup they will be asked for a photo ID.', pAnother: 'Add another person', pDoneBtn: 'Done',
+      sVer: 'Verified by Little Farm', sNew: 'Verified on first pickup', sSusp: 'Suspended by Little Farm', sExp: 'Expired', sUntil: 'Until', sToday: 'Today only', pEdit: 'Change', pRemove: 'Remove', pRemoveQ: 'Remove {name}? They will no longer be able to pick up your children.', pRemoveYes: 'Yes, remove', pRemoved: 'Removed',
+      pEditT: 'Change permission for {name}', pSaveEdit: 'Save changes', pErrName: 'Write a full name and phone.', pErrKids: 'Choose at least one child.', pErrDate: 'Choose the date.', pErrSign: 'Type your full name and confirm.', pHist: 'History', pYou: 'You',
       newT: 'New', myQr: 'Your check-in QR', myQrTxt: 'Show it to the camera on the tablet at the door to check in and out. Do not share it: it works like your PIN.', pickT: 'People allowed to pick up', pickTxt: 'To add or remove someone, talk to Little Farm.', journal: 'Journal', menu: 'Menu', jWeek: 'What they learned this week', words: 'Words of the week to practice at home', noJournal: 'The teacher has not written this week\'s journal yet.', highlight: 'Moment of the week', allergyHit: 'Heads up: contains {al}. Your child gets: {alt}', allergyNoAlt: 'Heads up: contains {al}. We will give another option.', urgent: 'Urgent',
       dom: { lang: 'Language', math: 'Math', science: 'Science and nature', social: 'Social and emotional', physical: 'Physical health', arts: 'Creative arts' }, meals: { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack' }, days: ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], al: { peanut: 'peanut', treenut: 'tree nuts', dairy: 'dairy', egg: 'egg', gluten: 'gluten', soy: 'soy', fish: 'fish', shellfish: 'shellfish', sesame: 'sesame' },
       signT: 'Reports to sign', signTxt: 'Type your full name to sign that you received this report.', fullName: 'Full name', signBtn: 'Sign', signed: 'Signed by', nothing: 'Nothing pending.', lock: 'Sign out'
@@ -140,8 +158,7 @@
     const todayN = S.notices.filter(n => n.familyId === fam.id && n.date === LFC.iso(new Date()));
     const people = []; kids().forEach(k => (k.pickups || []).forEach(p => { if (!people.some(x => x.name === p.name)) people.push(p); }));
     const qrOn = S.settings.kiosk && S.settings.kiosk.qr && fam.kioskToken && window.LFCQR;
-    const extra = `${qrOn ? `<div class="card" style="margin-top:14px;text-align:center"><h2 style="font-size:22px">${t('myQr')}</h2><div style="display:inline-block;margin:8px 0">${window.LFCQR.svg('LFC:' + fam.kioskToken, 220)}</div><p class="muted" style="margin:0">${t('myQrTxt')}</p></div>` : ''}
-      <div class="card" style="margin-top:14px"><h2 style="font-size:22px">${t('pickT')}</h2><div class="list" style="margin-top:8px">${people.map(p => `<div class="row" style="gap:12px">${p.photo ? `<img src="${esc(p.photo)}" alt="" width="48" height="48" style="border-radius:50%;object-fit:cover">` : `<span aria-hidden="true" style="width:48px;height:48px;border-radius:50%;background:#FBE3B0;display:grid;place-items:center;font-weight:800">${esc((p.name || '?').charAt(0))}</span>`}<div><b>${esc(p.name)}</b><div class="muted" style="font-size:14px">${esc(p.rel || '')}</div></div></div>`).join('')}</div><p class="muted" style="font-size:14px;margin:10px 0 0">${t('pickTxt')}</p></div>`;
+    const extra = `${qrOn ? `<div class="card" style="margin-top:14px;text-align:center"><h2 style="font-size:22px">${t('myQr')}</h2><div style="display:inline-block;margin:8px 0">${window.LFCQR.svg('LFC:' + fam.kioskToken, 220)}</div><p class="muted" style="margin:0">${t('myQrTxt')}</p></div>` : ''}`;
     return `<div class="card"><h2 style="font-size:24px;margin-bottom:10px">${t('nTitle')}</h2>
       <form id="nform" class="fgrid">
         <label class="f">${t('kid')}<select class="in" name="kid">${kids().map(k => `<option value="${k.id}">${esc(k.first)}</option>`).join('')}</select></label>
@@ -177,6 +194,92 @@
         return `<div class="dom"><div class="muted" style="font-size:13px;font-weight:800">${T[lang].meals[m]}</div><div>${esc(half(it.name))}</div>${hits.map(x => `<div class="alert bad" style="margin-top:6px"><div><b>${esc(x.k.first)}:</b> ${esc((it.alt ? t('allergyHit') : t('allergyNoAlt')).replace('{al}', x.h.map(a => T[lang].al[a]).join(', ')).replace('{alt}', half(it.alt)))}</div></div>`).join('')}</div>`; }).join('')}</section>`; }).join('')}`;
   }
 
+
+  /* ---------- pickup people (parent managed) ---------- */
+  let P = null; // add/edit flow state
+  const f2 = (k, m) => String(t(k)).replace(/\{(\w+)\}/g, (_, x) => m[x] !== undefined ? m[x] : '');
+  const pface = (p, n) => p.photo ? `<img src="${esc(p.photo)}" alt="" width="${n}" height="${n}" style="width:${n}px;height:${n}px;border-radius:50%;object-fit:cover;flex:0 0 ${n}px">` : `<span aria-hidden="true" style="width:${n}px;height:${n}px;flex:0 0 ${n}px;border-radius:50%;background:#FBE3B0;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:700;font-size:${Math.round(n / 2.6)}px">${esc((p.name || '?').charAt(0).toUpperCase())}</span>`;
+  const today = () => LFC.iso(new Date());
+  const kidList = (ids) => kids().filter(k => ids.includes(k.id)).map(k => k.first).join(lang === 'es' ? ' y ' : ' and ');
+  const nice = (iso, l) => new Date(iso + 'T12:00:00').toLocaleDateString((l || lang) === 'es' ? 'es-MX' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+  const durText = (d) => d.dur === 'today' ? t('durToday') : d.dur === 'until' ? f2('durUntil', { d: nice(d.until) }) : t('durAlways');
+  function pStatus(p) { if (p.suspended) return ['bad', t('sSusp')]; if (p.expires && p.expires < today()) return ['neutral', t('sExp')]; return p.verified ? ['ok', t('sVer')] : ['warn', t('sNew')]; }
+  function viewPeople() {
+    if (P) return viewFlow();
+    const list = (fam.people || []).filter(p => p.active !== false && p.kids.some(id => kids().some(k => k.id === id)));
+    return `<div class="card" style="margin-bottom:14px"><h2 style="font-size:24px">${t('pTitle')}</h2><p class="muted" style="margin:6px 0 12px">${t('pTxt')}</p><button class="btn primary" data-act="padd">+ ${t('pAdd')}</button></div>
+    <div class="list">${list.map(p => { const st = pStatus(p);
+      return `<article class="card p-card" data-pid="${p.id}"><div class="row" style="gap:12px;align-items:center">${pface(p, 56)}<div style="flex:1;min-width:0"><b style="font-size:18px">${esc(p.name)}</b><div class="muted">${esc(p.rel || '')}${p.phone ? ' · ' + esc(p.phone) : ''}</div></div></div>
+        <div style="margin:10px 0 6px"><span class="pill ${st[0]}">${st[1]}</span>${p.expires && p.expires >= today() ? ` <span class="pill neutral">${p.expires === today() ? t('sToday') : t('sUntil') + ' ' + new Date(p.expires + 'T12:00:00').toLocaleDateString(lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric' })}</span>` : ''}</div>
+        <p style="margin:0 0 10px">${esc(kidList(p.kids))}</p>
+        <div class="p-actions row" style="gap:8px"><button class="btn small" data-act="pedit" data-v="${p.id}">${t('pEdit')}</button><button class="btn small" data-act="premove" data-v="${p.id}">${t('pRemove')}</button></div></article>`; }).join('')}</div>`;
+  }
+  function stepsBar(n) {
+    const labels = [t('st1'), t('st2'), t('st3'), t('st4')];
+    return `<ol class="steps" aria-label="${n}/4">${labels.map((l, i) => `<li class="${i + 1 < n ? 'done' : i + 1 === n ? 'now' : ''}" ${i + 1 === n ? 'aria-current="step"' : ''}><span class="dot">${i + 1 < n ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : i + 1}</span><span class="lbl">${l}</span></li>`).join('')}</ol>`;
+  }
+  function viewFlow() {
+    const d = P.data; let body = '';
+    if (P.step === 'done') return `<div class="card" style="text-align:center;padding:30px 18px"><div class="done-check"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#3E6330" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 style="font-size:24px;margin:14px 0 6px">${esc(f2('pDoneT', { name: d.name }))}</h2><p class="muted">${t('pDoneTxt')}</p>
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" data-act="padd">${t('pAnother')}</button><button class="btn primary" data-act="pclose">${t('pDoneBtn')}</button></div></div>`;
+    if (P.edit) {
+      body = kidsStep(d) ;
+      return `<form id="pform" class="card"><h2 style="font-size:22px;margin-bottom:10px">${esc(f2('pEditT', { name: d.name }))}</h2>${body}<p class="p-err bad" role="alert"></p>
+        <div class="sticky-cta"><button type="button" class="btn" data-act="pclose">${t('pCancel')}</button><button class="btn primary" type="submit">${t('pSaveEdit')}</button></div></form>`;
+    }
+    if (P.step === 1) body = `<label class="f">${t('pName')}<input class="in" name="name" value="${esc(d.name)}" autocomplete="off" required></label>
+      <label class="f">${t('pRel')}<select class="in" name="rel">${T[lang].rels.map(r => `<option ${r === d.rel ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
+      <label class="f">${t('pPhone')}<input class="in" name="phone" type="tel" inputmode="tel" autocomplete="off" value="${esc(d.phone)}" required></label>`;
+    if (P.step === 2) body = `<h3 style="margin:0">${t('pPhotoT')}</h3><p class="muted" style="margin:4px 0 12px">${t('pPhotoTxt')}</p>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px">${pface(d, 140)}<label class="btn">${d.photo ? t('pPhotoChange') : t('pPhotoBtn')}<input type="file" accept="image/*" capture="user" id="pphoto" style="position:absolute;width:1px;height:1px;opacity:0"></label>${d.photo ? '' : `<p class="muted" style="font-size:14px;margin:0;text-align:center">${t('pPhotoSkip')}</p>`}</div>`;
+    if (P.step === 3) body = kidsStep(d);
+    if (P.step === 4) body = `<div class="row" style="gap:12px;align-items:center;margin-bottom:10px">${pface(d, 64)}<div><b style="font-size:18px">${esc(d.name)}</b><div class="muted">${esc(d.rel)} · ${esc(d.phone)}</div></div></div>
+      <p class="auth">${esc(f2('pAuth', { name: d.name, kids: kidList(d.kids), dur: durText(d) }))}</p>
+      <label class="f">${t('pSignName')}<input class="in sig" name="sign" value="${esc(P.sign || '')}" autocomplete="name" required></label>
+      <label class="row" style="gap:10px;font-weight:700;margin-top:10px;min-height:44px"><input type="checkbox" name="agree" ${P.agree ? 'checked' : ''} style="width:24px;height:24px">${t('pAgree')}</label>`;
+    return `<form id="pform" class="card">${stepsBar(P.step)}<div class="p-body">${body}</div><p class="p-err bad" role="alert"></p>
+      <div class="sticky-cta"><button type="button" class="btn" data-act="${P.step === 1 ? 'pclose' : 'pback'}">${P.step === 1 ? t('pCancel') : '← ' + t('pBack')}</button><button class="btn primary" type="submit">${P.step === 4 ? t('pSave') : t('pNext')}</button></div></form>`;
+  }
+  function kidsStep(d) {
+    return `<fieldset style="border:0;padding:0;margin:0 0 12px"><legend style="font-weight:800;padding:0;margin-bottom:8px">${t('pKidsT')}</legend><div class="chips">${kids().map(k => `<label><input type="checkbox" name="kids" value="${k.id}" ${d.kids.includes(k.id) ? 'checked' : ''}>${esc(k.first)}</label>`).join('')}</div></fieldset>
+      <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:800;padding:0;margin-bottom:8px">${t('pDur')}</legend><div class="radios">${[['always', 'dAlways'], ['today', 'dToday'], ['until', 'dUntil']].map(([v, l]) => `<label class="method"><span><input type="radio" name="dur" value="${v}" ${d.dur === v ? 'checked' : ''}> ${t(l)}</span></label>`).join('')}</div>
+      <input class="in" type="date" name="until" min="${today()}" value="${esc(d.until || '')}" ${d.dur === 'until' ? '' : 'hidden'} aria-label="${t('dUntil')}" style="margin-top:8px"></fieldset>`;
+  }
+  function readForm(form) {
+    const fd = new FormData(form); const d = P.data;
+    if (fd.has('name')) { d.name = fd.get('name').trim(); d.rel = fd.get('rel'); d.phone = fd.get('phone').trim(); }
+    if (form.querySelector('[name=kids]')) { d.kids = fd.getAll('kids'); d.dur = fd.get('dur') || 'always'; d.until = fd.get('until') || ''; }
+    if (fd.has('sign')) { P.sign = fd.get('sign').trim(); P.agree = !!fd.get('agree'); }
+  }
+  function validate() {
+    const d = P.data;
+    if (P.step === 1 && (d.name.split(/\s+/).filter(Boolean).length < 2 || d.phone.replace(/\D/g, '').length < 7)) return t('pErrName');
+    if ((P.step === 3 || P.edit) && !d.kids.length) return t('pErrKids');
+    if ((P.step === 3 || P.edit) && d.dur === 'until' && !d.until) return t('pErrDate');
+    if (P.step === 4 && (P.sign.length < 5 || !P.agree)) return t('pErrSign');
+    return '';
+  }
+  const expiresOf = (d) => d.dur === 'today' ? today() : d.dur === 'until' ? d.until : null;
+  function bindPeople() {
+    const form = document.getElementById('pform'); if (!form) return;
+    form.addEventListener('change', (e) => { if (e.target.name === 'dur') { const u = form.querySelector('[name=until]'); u.hidden = e.target.value !== 'until'; if (!u.hidden) u.focus(); } });
+    const ph = document.getElementById('pphoto');
+    if (ph) ph.addEventListener('change', () => { const file = ph.files && ph.files[0]; if (!file || !/^image\//.test(file.type) || file.size > 15e6) return; const img = new Image(); const url = URL.createObjectURL(file);
+      img.onload = () => { const n = 200; const cv = document.createElement('canvas'); cv.width = n; cv.height = n; const m = Math.min(img.width, img.height); cv.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, n, n); P.data.photo = cv.toDataURL('image/jpeg', 0.82); URL.revokeObjectURL(url); render(); }; img.src = url; });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault(); readForm(form); const err = validate(); const box = form.querySelector('.p-err');
+      if (err) { box.textContent = err; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); return; }
+      const d = P.data; const now = new Date().toISOString(); const me = P.sign || fam.name;
+      if (P.edit) { const p = fam.people.find(x => x.id === P.edit); p.kids = d.kids; p.expires = expiresOf(d); p.history = p.history || []; p.history.push({ at: now, es: 'Permiso cambiado por la familia: ' + kidList(d.kids) + ', ' + T.es[d.dur === 'today' ? 'durToday' : d.dur === 'until' ? 'durUntil' : 'durAlways'].replace('{d}', d.until ? nice(d.until, 'es') : ''), en: 'Permission changed by the family: ' + kidList(d.kids) + ', ' + T.en[d.dur === 'today' ? 'durToday' : d.dur === 'until' ? 'durUntil' : 'durAlways'].replace('{d}', d.until ? nice(d.until, 'en') : '') }); persist(); P = null; toast(t('autoSet')); render(); return; }
+      if (P.step < 4) { P.step++; render(); return; }
+      fam.people = fam.people || [];
+      fam.people.push({ id: LFC.uid(), name: d.name, rel: d.rel, phone: d.phone, photo: d.photo || '', kids: d.kids, addedBy: me, addedRole: 'parent', addedAt: now, consent: me, consentText: f2('pAuth', { name: d.name, kids: kidList(d.kids), dur: durText(d) }), expires: expiresOf(d), verified: false, active: true,
+        history: [{ at: now, es: 'Agregada por ' + me + ' (firma electrónica)', en: 'Added by ' + me + ' (electronic signature)' }] });
+      persist(); P.step = 'done'; render();
+    });
+  }
+  function startAdd() { P = { step: 1, data: { name: '', rel: T[lang].rels[2], phone: '', photo: '', kids: kids().map(k => k.id), dur: 'always', until: '' }, sign: '', agree: false }; }
+
   function viewSign() {
     const ids = kids().map(k => k.id);
     const inc = S.incidents.filter(i => ids.includes(i.kidId)).slice().reverse();
@@ -198,10 +301,11 @@
     const bal = LFC.balanceOf(S, fam.id);
     const urgentN = S.messages.filter(m => m.familyId === fam.id && m.urgent && !m.seen).length;
     const unreadN = (S.notifs || []).filter(n => n.familyId === fam.id && !n.read).length;
-    const tabs = [['today', t('today'), unreadN], ['journal', t('journal')], ['menu', t('menu')], ['pay', t('pay'), bal > 0 ? '$' : 0], ['notice', t('notice')], ['msgs', t('msgs'), urgentN], ['sign', t('sign'), unsigned]];
+    const tabs = [['today', t('today'), unreadN], ['journal', t('journal')], ['menu', t('menu')], ['pay', t('pay'), bal > 0 ? '$' : 0], ['notice', t('notice')], ['people', t('peopleTab'), (fam.people || []).some(p => p.active !== false && !p.verified && !p.suspended) ? '!' : 0], ['msgs', t('msgs'), urgentN], ['sign', t('sign'), unsigned]];
     $('#tabs').hidden = false;
     $('#tabs').innerHTML = tabs.map(([id, l, b]) => `<button data-act="tab" data-v="${id}" ${tab === id ? 'aria-current="page"' : ''}>${esc(l)}${b ? ` <span class="badge">${b}</span>` : ''}</button>`).join('') + `<button data-act="lock">${t('lock')}</button>`;
-    view.innerHTML = { today: viewToday, journal: viewJournal, menu: viewMenu, pay: viewPay, notice: viewNotice, msgs: viewMsgs, sign: viewSign }[tab]();
+    view.innerHTML = { today: viewToday, journal: viewJournal, menu: viewMenu, pay: viewPay, notice: viewNotice, people: viewPeople, msgs: viewMsgs, sign: viewSign }[tab]();
+    if (tab === 'people') bindPeople();
     if (tab === 'msgs') { let ch = false; S.messages.forEach(m => { if (m.familyId === fam.id && m.urgent && !m.seen) { m.seen = true; ch = true; } }); if (ch) persist(); }
     if (render.swap) { view.classList.remove('swap'); void view.offsetWidth; view.classList.add('swap'); render.swap = false; }
     bind();
@@ -240,7 +344,7 @@
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act, v = b.dataset.v;
     if (a === 'lang') { lang = v; try { localStorage.setItem('lfc-parent-lang', v); } catch (x) { } render(); }
-    else if (a === 'tab') { reload(); render.swap = true; tab = v; if (v !== 'notice') lastCode = null; render(); window.scrollTo(0, 0); }
+    else if (a === 'tab') { reload(); render.swap = true; P = null; tab = v; if (v !== 'notice') lastCode = null; render(); window.scrollTo(0, 0); }
     else if (a === 'lock') { unlocked = false; try { sessionStorage.removeItem('lfc-unlock'); } catch (x) { } render(); }
     else if (a === 'day') { const d = LFC.addDays(new Date(day + 'T12:00:00'), Number(v)); day = LFC.iso(d); render(); }
     else if (a === 'paynow') {
@@ -249,6 +353,15 @@
       S.ledger.push({ id: LFC.uid(), familyId: fam.id, date: LFC.iso(new Date()), type: 'payment', amount: -bal, method: payMethod, desc: lang === 'es' ? 'Pago en línea' : 'Online payment', fee: fee || LFC.processingFee(bal, payMethod), feePaidByFamily: fee });
       persist(); toast(t('paid')); render();
     }
+    else if (a === 'padd') { startAdd(); render(); window.scrollTo(0, 0); }
+    else if (a === 'pback') { const f = document.getElementById('pform'); if (f) readForm(f); P.step = Math.max(1, P.step - 1); render(); }
+    else if (a === 'pclose') { P = null; render(); }
+    else if (a === 'pedit') { const p = (fam.people || []).find(x => x.id === v); if (!p) return; P = { edit: p.id, data: { name: p.name, kids: p.kids.slice(), dur: !p.expires ? 'always' : p.expires === LFC.iso(new Date()) ? 'today' : 'until', until: p.expires || '' } }; render(); }
+    else if (a === 'premove') { const card = b.closest('.p-card'); const p = (fam.people || []).find(x => x.id === v); if (!p || !card) return; card.querySelector('.p-actions').innerHTML = `<p style="margin:0 0 8px;width:100%">${esc(f2('pRemoveQ', { name: p.name }))}</p><button class="btn small" data-act="pnoremove">${t('pCancel')}</button><button class="btn small primary" data-act="pyesremove" data-v="${p.id}">${t('pRemoveYes')}</button>`; card.querySelector('[data-act=pyesremove]').focus(); }
+    else if (a === 'pnoremove') { render(); }
+    else if (a === 'pyesremove') { const p = (fam.people || []).find(x => x.id === v); if (!p) return; p.active = false; p.history = p.history || []; p.history.push({ at: new Date().toISOString(), es: 'Quitada por la familia', en: 'Removed by the family' }); persist();
+      const card = b.closest('.p-card'); const done = () => { toast(t('pRemoved')); render(); };
+      if (card && card.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) card.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96) translateY(-6px)' }], { duration: 260, easing: 'ease-in' }).onfinish = done; else done(); }
     else if (a === 'stmt') {
       const year = String(new Date().getFullYear());
       const paid = S.ledger.filter(e => e.familyId === fam.id && e.type === 'payment' && e.date.startsWith(year)).reduce((x, e) => x - e.amount, 0);

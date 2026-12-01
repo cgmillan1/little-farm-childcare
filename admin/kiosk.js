@@ -10,7 +10,7 @@
     kHealth: 'Revisión de salud', kHealthTxt: 'Contesta por cada niño. Si contestas que sí, la maestra lo revisa contigo antes de que te vayas.', yes: 'Sí', no: 'No', kNoteT: 'Nota para la maestra (opcional)',
     kWho: '¿Quién recoge a {kids}?', kWhoTxt: 'Toca tu nombre. Si es otra persona, el papá debe crear un código de recogida desde su link.', kNoPeople: 'No hay personas autorizadas en común para estos niños. Recógelos por separado o pide ayuda al personal.',
     kIdTitle: 'Personal: revisa identificación', kIdTxt: '{who} viene por {kid} con un código. Pide una identificación con foto antes de entregar.', kIdOk: 'Identificación revisada, entregar', kCancel: 'Cancelar',
-    kDone: '¡Listo!', kDoneIn: '{n} entrada(s) registrada(s)', kDoneOut: '{n} salida(s) registrada(s)', kSeeStaff: 'La maestra va a revisar la salud contigo.',
+    kFirstTime: 'Es su primera recogida. Pide una identificación con foto y compárala con la foto que puso el papá.', kNewPerson: 'Nueva', kDone: '¡Listo!', kDoneIn: '{n} entrada(s) registrada(s)', kDoneOut: '{n} salida(s) registrada(s)', kSeeStaff: 'La maestra va a revisar la salud contigo.',
     ks_title: 'Ajustes del kiosko', ks_txt: 'Cómo entran y salen los niños. Los cambios se aplican de inmediato en la tablet.', ks_qr: 'Entrar con código QR', ks_health: 'Revisión de salud al llegar', ks_notify: 'Avisar a los papás en cada entrada y salida', ks_id: 'Pedir identificación cuando recogen con código', ks_ask: 'Preguntar quién recoge al salir',
     ks_pinlen: 'Largo del PIN de familia', ks_pinNote: 'Al cambiarlo, se crean PINs nuevos para todas las familias. Avísales.', ks_owner: 'PIN del dueño para salir del kiosko', ks_tries: 'Intentos antes de bloquear', ks_secs: 'Segundos de bloqueo',
     ks_q: 'Preguntas de salud', ks_qes: 'Español', ks_qen: 'English', ks_qflag: 'Alerta si contestan que sí', ks_qadd: 'Agregar pregunta', ks_fams: 'PIN, QR y avisos por familia', ks_newpin: 'Nuevo PIN', ks_showqr: 'Ver QR', ks_newqr: 'Nuevo QR', ks_notifyF: 'Avisos', ks_regen: '¿Crear PINs nuevos para todas las familias?', ks_pinShown: 'PIN', ks_qrTxt: 'Imprímelo o mándalo a la familia. También lo ven en su link privado. Si se pierde, crea uno nuevo y el anterior deja de servir.',
@@ -23,7 +23,7 @@
     kHealth: 'Health check', kHealthTxt: 'Answer for each child. If you answer yes, the teacher will check with you before you leave.', yes: 'Yes', no: 'No', kNoteT: 'Note for the teacher (optional)',
     kWho: 'Who is picking up {kids}?', kWhoTxt: 'Tap your name. If it is someone else, the parent must create a pickup code from their link.', kNoPeople: 'There is no authorized person shared by these children. Pick them up separately or ask the staff.',
     kIdTitle: 'Staff: check ID', kIdTxt: '{who} is here for {kid} with a code. Ask for a photo ID before handing over.', kIdOk: 'ID checked, hand over', kCancel: 'Cancel',
-    kDone: 'Done!', kDoneIn: '{n} check in(s) saved', kDoneOut: '{n} check out(s) saved', kSeeStaff: 'The teacher will review the health check with you.',
+    kFirstTime: 'This is their first pickup. Ask for a photo ID and compare it with the photo the parent added.', kNewPerson: 'New', kDone: 'Done!', kDoneIn: '{n} check in(s) saved', kDoneOut: '{n} check out(s) saved', kSeeStaff: 'The teacher will review the health check with you.',
     ks_title: 'Kiosk settings', ks_txt: 'How children come and go. Changes apply right away on the tablet.', ks_qr: 'Check in with a QR code', ks_health: 'Health check at drop-off', ks_notify: 'Notify parents on every check in and out', ks_id: 'Ask for ID when picking up with a code', ks_ask: 'Ask who picks up at check out',
     ks_pinlen: 'Family PIN length', ks_pinNote: 'Changing it creates new PINs for every family. Let them know.', ks_owner: 'Owner PIN to leave the kiosk', ks_tries: 'Tries before lockout', ks_secs: 'Lockout seconds',
     ks_q: 'Health questions', ks_qes: 'Español', ks_qen: 'English', ks_qflag: 'Alert if they answer yes', ks_qadd: 'Add question', ks_fams: 'PIN, QR and notifications per family', ks_newpin: 'New PIN', ks_showqr: 'Show QR', ks_newqr: 'New QR', ks_notifyF: 'Notify', ks_regen: 'Create new PINs for every family?', ks_pinShown: 'PIN', ks_qrTxt: 'Print it or send it to the family. They also see it in their private link. If it is lost, create a new one and the old one stops working.',
@@ -41,7 +41,7 @@
   const cfg = (c) => c.S.settings.kiosk;
 
   function stopCam() { if (K.stream) { K.stream.getTracks().forEach(t => t.stop()); K.stream = null; } }
-  function reset(c, msg) { stopCam(); Object.assign(K, { mode: 'pin', pin: '', fam: null, sel: new Set(), health: {}, note: '', who: null, notice: null, done: null }); draw(c, msg); }
+  function reset(c, msg) { stopCam(); Object.assign(K, { mode: 'pin', pin: '', fam: null, sel: new Set(), health: {}, note: '', who: null, whoP: null, idChecked: false, notice: null, done: null }); draw(c, msg); }
   const keypad = () => `<div class="keypad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(n => n === '' ? '<span></span>' : `<button data-act="key" data-v="${n}" aria-label="${n === '⌫' ? 'Borrar / Delete' : n}">${n}</button>`).join('')}</div>`;
   const dots = (n) => `<div class="pin-dots" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<span class="${i < K.pin.length ? 'on' : ''}"></span>`).join('')}</div>`;
 
@@ -76,9 +76,13 @@
       const names = leaving.map(x => x.first).join(', ');
       let people = (leaving[0] ? leaving[0].pickups : []).filter(p => leaving.every(kd => kd.pickups.some(q => q.name === p.name)));
       h = `<h1 style="font-size:32px">${c.esc(fmt(c, 'kWho', { kids: names }))}</h1><p class="k-msg" style="max-width:560px">${c.t('kWhoTxt')}</p>
-        ${people.length ? `<div class="kid-tiles">${people.map((p, i) => `<button class="kid-tile person" data-act="kwho" data-v="${i}" aria-pressed="${K.who === p.name}">${face(c, p, 72)}<span>${c.esc(p.name)}<span style="display:block;font-size:14px;color:#5E5A50">${c.esc(p.rel || '')}</span></span></button>`).join('')}</div>` : `<p class="k-card" style="color:#2B2A26">${c.t('kNoPeople')}</p>`}
+        ${people.length ? `<div class="kid-tiles">${people.map((p, i) => `<button class="kid-tile person" data-act="kwho" data-v="${i}" aria-pressed="${K.who === p.name}">${face(c, p, 72)}<span>${c.esc(p.name)}<span style="display:block;font-size:14px;color:#5E5A50">${c.esc(p.rel || '')}</span>${p.verified ? '' : `<span class="pill warn" style="margin-top:4px">${c.t('kNewPerson')}</span>`}</span></button>`).join('')}</div>` : `<p class="k-card" style="color:#2B2A26">${c.t('kNoPeople')}</p>`}
         <div class="row" style="justify-content:center"><button class="btn k-ghost" data-act="kmode" data-v="family">← ${c.t('kBackBtn')}</button><button class="btn k-main" data-act="kfinish" ${K.who ? '' : 'disabled'}>${c.t('kConfirm')}</button></div>`;
       K._people = people;
+    } else if (K.mode === 'idperson') {
+      const p = K.whoP;
+      h = `<h1>${c.t('kIdTitle')}</h1><div class="k-card" style="color:#2B2A26;text-align:center">${face(c, p, 120).replace('display:block', 'display:block;margin:0 auto 12px')}<p style="font-size:22px;font-weight:800;margin:0">${c.esc(p.name)}</p><p class="muted" style="margin:2px 0 10px">${c.esc(p.rel || '')}</p><p style="font-size:18px;margin:0">${c.t('kFirstTime')}</p></div>
+        <div class="row" style="justify-content:center"><button class="btn k-ghost" data-act="kmode" data-v="family">${c.t('kCancel')}</button><button class="btn k-main" data-act="kidperson">${c.t('kIdOk')}</button></div>`;
     } else if (K.mode === 'idcheck') {
       const n = K.notice; const kid = S.kids.find(x => x.id === n.kidId);
       h = `<h1>${c.t('kIdTitle')}</h1><div class="k-card" style="color:#2B2A26;text-align:center">${face(c, { name: n.who }, 96).replace('display:block', 'display:block;margin:0 auto 10px')}<p style="font-size:20px;margin:0">${c.esc(fmt(c, 'kIdTxt', { who: n.who, kid: kid ? kid.first : '' }))}</p></div>
@@ -112,7 +116,7 @@
     const S = c.S; const inN = [], outN = []; let flag = false;
     [...K.sel].forEach(id => {
       const kid = S.kids.find(x => x.id === id);
-      if (c.isHere(id)) { const who = K.who || (kid.pickups[0] && kid.pickups[0].name) || K.fam.name; c.checkOut(id, who + ' (PIN)'); outN.push(id); }
+      if (c.isHere(id)) { const who = K.who || (kid.pickups[0] && kid.pickups[0].name) || K.fam.name; c.checkOut(id, who + (K.idChecked ? ' (PIN, ID ✓)' : ' (PIN)'), K.idChecked ? { idChecked: true } : {}); outN.push(id); }
       else {
         const ans = K.health[id] || {}; const qs = cfg(c).health ? cfg(c).questions : [];
         const flagged = qs.filter(q => q.flag && ans[q.id]).map(q => q.id);
@@ -138,8 +142,13 @@
   };
   X.actions.kans = (c, v) => { const [kid, q, yes] = v.split('|'); K.health[kid] = K.health[kid] || {}; K.health[kid][q] = yes === '1'; const n = document.getElementById('knote'); if (n) K.note = n.value; draw(c); };
   X.actions.khealthok = (c) => { const n = document.getElementById('knote'); if (n) K.note = n.value.trim(); const leaving = [...K.sel].filter(id => c.isHere(id)); if (leaving.length && cfg(c).askPickup) { K.mode = 'pickup'; draw(c); } else finish(c); };
-  X.actions.kwho = (c, i) => { const p = (K._people || [])[Number(i)]; K.who = p ? p.name : null; draw(c); };
-  X.actions.kfinish = (c) => finish(c);
+  X.actions.kwho = (c, i) => { const p = (K._people || [])[Number(i)]; K.who = p ? p.name : null; K.whoP = p || null; draw(c); };
+  X.actions.kfinish = (c) => { if (K.whoP && !K.whoP.verified && cfg(c).requireId) { K.mode = 'idperson'; draw(c); return; } finish(c); };
+  X.actions.kidperson = (c) => {
+    const f = c.S.families.find(x => (x.people || []).some(p => p.id === K.whoP.pid)); const p = f && f.people.find(x => x.id === K.whoP.pid);
+    if (p) { p.verified = true; p.verifiedAt = new Date().toISOString(); p.verifiedBy = c.t('nav_kioskset'); p.history = p.history || []; p.history.push({ at: p.verifiedAt, es: 'Identificación revisada en el kiosko en su primera recogida', en: 'ID checked at the kiosk on first pickup' }); }
+    K.idChecked = true; finish(c);
+  };
   X.actions.kidok = (c) => { const n = K.notice; c.checkOut(n.kidId, n.who + ' (' + c.t('code') + ', ID ✓)', { idChecked: true }); n.used = true; c.persist(); K.done = { out: 1 }; K.mode = 'done'; draw(c); };
   X.actions.kconfirm = (c) => X.actions.knext(c);
   X.actions.key = (c, v) => {
