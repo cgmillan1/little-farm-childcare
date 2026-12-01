@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#A8382B">
+<title>Little Farm Childcare · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="demo-bar" class="demo-bar"></div>
+<header class="top">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 18 L20 6 L36 18 V36 H4 Z" fill="#A8382B"/><path d="M14 36 V24 H26 V36" fill="#FBF7EE"/><path d="M14 24 L26 36 M26 24 L14 36" stroke="#A8382B" stroke-width="2"/><path d="M4 18 L20 6 L36 18" fill="none" stroke="#2B2A26" stroke-width="2.5" stroke-linejoin="round"/></svg>
+    <div><b>Little Farm</b> <span class="muted" id="t-admin"></span></div>
+  </div>
+  <div class="top-actions">
+    <button class="btn kiosk-btn" data-act="kiosk" id="kiosk-open"></button>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button data-act="lang" data-v="es">ES</button><button data-act="lang" data-v="en">EN</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+<main id="view" tabindex="-1"></main>
+<dialog id="dlg"><div id="dlg-body"></div></dialog>
+<div id="kiosk" class="kiosk" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
