@@ -6,7 +6,7 @@
   Object.assign(X.T.es, {
     nav_kioskset: 'Kiosko', kTitle2: 'Bienvenidos a Little Farm', kPin: 'Escribe tu PIN', kScan: 'Escanear mi QR', kCodeBtn: 'Tengo un código de recogida', kLocked: 'Demasiados intentos. Espera {n} segundos.',
     kQrTitle: 'Muestra tu QR a la cámara', kQrNo: 'Este navegador no puede leer códigos QR. Usa tu PIN.', kQrCam: 'No pudimos abrir la cámara. Usa tu PIN.', kQrBad: 'Ese QR no es de una familia de Little Farm.',
-    kChoose: 'Toca a tus hijos', kNext: 'Continuar', kBackBtn: 'Atrás', kWillIn: 'Entrada', kWillOut: 'Salida', kAbsentNote: 'Aviso: no viene hoy',
+    kExitT: 'Salir del kiosko', kExitSub: 'Solo personal: escribe el PIN del dueño', kExitDemo: 'PIN del dueño en este demo:', kStay: 'Seguir en el kiosko', kPwBtn: 'Salir con mi contraseña', kPwT: 'Tu contraseña de Little Farm', kPwGo: 'Salir del kiosko', kPwBad: 'Contraseña incorrecta', kExitHint: 'El PIN del dueño se cambia en Ajustes del kiosko.', kChoose: 'Toca a tus hijos', kNext: 'Continuar', kBackBtn: 'Atrás', kWillIn: 'Entrada', kWillOut: 'Salida', kAbsentNote: 'Aviso: no viene hoy',
     kHealth: 'Revisión de salud', kHealthTxt: 'Contesta por cada niño. Si contestas que sí, la maestra lo revisa contigo antes de que te vayas.', yes: 'Sí', no: 'No', kNoteT: 'Nota para la maestra (opcional)',
     kWho: '¿Quién recoge a {kids}?', kWhoTxt: 'Toca tu nombre. Si es otra persona, el papá debe crear un código de recogida desde su link.', kNoPeople: 'No hay personas autorizadas en común para estos niños. Recógelos por separado o pide ayuda al personal.',
     kIdTitle: 'Personal: revisa identificación', kIdTxt: '{who} viene por {kid} con un código. Pide una identificación con foto antes de entregar.', kIdOk: 'Identificación revisada, entregar', kCancel: 'Cancelar',
@@ -19,7 +19,7 @@
   Object.assign(X.T.en, {
     nav_kioskset: 'Kiosk', kTitle2: 'Welcome to Little Farm', kPin: 'Enter your PIN', kScan: 'Scan my QR', kCodeBtn: 'I have a pickup code', kLocked: 'Too many tries. Wait {n} seconds.',
     kQrTitle: 'Show your QR to the camera', kQrNo: 'This browser cannot read QR codes. Use your PIN.', kQrCam: 'We could not open the camera. Use your PIN.', kQrBad: 'That QR is not from a Little Farm family.',
-    kChoose: 'Tap your children', kNext: 'Continue', kBackBtn: 'Back', kWillIn: 'Check in', kWillOut: 'Check out', kAbsentNote: 'Notice: not coming today',
+    kExitT: 'Exit the kiosk', kExitSub: 'Staff only: enter the owner PIN', kExitDemo: 'Owner PIN in this demo:', kStay: 'Stay in the kiosk', kPwBtn: 'Exit with my password', kPwT: 'Your Little Farm password', kPwGo: 'Exit the kiosk', kPwBad: 'Wrong password', kExitHint: 'The owner PIN is changed in Kiosk settings.', kChoose: 'Tap your children', kNext: 'Continue', kBackBtn: 'Back', kWillIn: 'Check in', kWillOut: 'Check out', kAbsentNote: 'Notice: not coming today',
     kHealth: 'Health check', kHealthTxt: 'Answer for each child. If you answer yes, the teacher will check with you before you leave.', yes: 'Yes', no: 'No', kNoteT: 'Note for the teacher (optional)',
     kWho: 'Who is picking up {kids}?', kWhoTxt: 'Tap your name. If it is someone else, the parent must create a pickup code from their link.', kNoPeople: 'There is no authorized person shared by these children. Pick them up separately or ask the staff.',
     kIdTitle: 'Staff: check ID', kIdTxt: '{who} is here for {kid} with a code. Ask for a photo ID before handing over.', kIdOk: 'ID checked, hand over', kCancel: 'Cancel',
@@ -54,9 +54,19 @@
       h = `${exit}<h1>${c.t('kTitle2')}</h1><p class="k-msg" role="status">${msg ? c.esc(msg) : wait > 0 ? fmt(c, 'kLocked', { n: wait }) : c.t('kPin')}</p>${dots(k.pinLen)}${keypad()}
         <div class="row" style="justify-content:center">${k.qr ? `<button class="btn k-ghost" data-act="kqr">${c.t('kScan')}</button>` : ''}<button class="btn k-ghost" data-act="kmode" data-v="code">${c.t('kCodeBtn')}</button></div>
         <p style="opacity:.85;font-size:14px;margin:0">${c.t('kDemo')}</p>`;
-    } else if (K.mode === 'code' || K.mode === 'owner') {
-      h = `${K.mode === 'code' ? exit : ''}<h1>${K.mode === 'owner' ? c.t('kOwner') : c.t('kCodeT')}</h1><p class="k-msg" role="status">${msg ? c.esc(msg) : ''}</p>${dots(K.mode === 'code' ? 6 : (S.settings.ownerPin || '0000').length)}${keypad()}
-        <button class="btn k-ghost" data-act="kmode" data-v="pin">← ${c.t('kBackBtn')}</button>${K.mode === 'owner' ? `<p style="opacity:.85;font-size:14px;margin:0">${c.t('kOwnerDemo')}</p>` : ''}`;
+    } else if (K.mode === 'owner') {
+      const op = S.settings.ownerPin || '0000';
+      h = `<div class="k-lock" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <h1>${c.t('kExitT')}</h1><p class="k-msg" role="status">${msg ? c.esc(msg) : c.t('kExitSub')}</p>${dots(op.length)}${keypad()}
+        ${window.LFC_CLOUD ? `<button class="btn k-ghost" data-act="kmode" data-v="ownerpw">${c.t('kPwBtn')}</button>` : `<p class="k-hint">${c.t('kExitDemo')} <b>${c.esc(op)}</b></p>`}
+        <button class="btn k-main" data-act="kmode" data-v="pin">${c.t('kStay')}</button><p style="opacity:.75;font-size:13px;margin:0">${c.t('kExitHint')}</p>`;
+    } else if (K.mode === 'ownerpw') {
+      h = `<h1>${c.t('kExitT')}</h1><p class="k-msg" role="status">${msg ? c.esc(msg) : ''}</p>
+        <form id="kpw" style="display:grid;gap:12px;width:min(360px,90vw)"><label class="f" style="color:#fff">${c.t('kPwT')}<input class="in" type="password" name="pw" autocomplete="current-password" required></label><button class="btn k-main">${c.t('kPwGo')}</button></form>
+        <button class="btn k-ghost" data-act="kmode" data-v="pin">${c.t('kStay')}</button>`;
+    } else if (K.mode === 'code') {
+      h = `${exit}<h1>${c.t('kCodeT')}</h1><p class="k-msg" role="status">${msg ? c.esc(msg) : ''}</p>${dots(6)}${keypad()}
+        <button class="btn k-ghost" data-act="kmode" data-v="pin">← ${c.t('kBackBtn')}</button>`;
     } else if (K.mode === 'qr') {
       h = `${exit}<h1>${c.t('kQrTitle')}</h1><p class="k-msg" role="status">${msg ? c.esc(msg) : ''}</p><video id="kcam" playsinline muted style="width:min(420px,90vw);aspect-ratio:1;object-fit:cover;border-radius:24px;background:#000"></video><button class="btn k-ghost" data-act="kmode" data-v="pin">← ${c.t('kBackBtn')}</button>`;
     } else if (K.mode === 'family') {
@@ -94,6 +104,11 @@
       clearTimeout(K._t); K._t = setTimeout(() => { if (K.mode === 'done') reset(c); }, d.flag ? 6000 : 3000);
     }
     el.innerHTML = h;
+    const pwf = document.getElementById('kpw');
+    if (pwf) { const inp = pwf.querySelector('input'); setTimeout(() => inp.focus(), 50);
+      pwf.onsubmit = async (e) => { e.preventDefault(); const b = pwf.querySelector('button'); b.disabled = true;
+        try { await SB.signIn((window.LFC_ME || {}).email, inp.value); exitKiosk(c); } catch (x) { draw(c, c.t('kPwBad')); } }; }
+    if (msg && K.mode === 'owner') { const d = el.querySelector('.pin-dots'); if (d && d.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'none' }], { duration: 300 }); }
     if (K.mode === 'qr') startCam(c);
     const first = el.querySelector('.k-main:not([disabled]), .keypad button, button'); if (first && !el.contains(document.activeElement)) first.focus({ preventScroll: true });
   }
@@ -128,6 +143,14 @@
     K.done = { in: inN.length, out: outN.length, flag }; K.mode = 'done'; draw(c);
   }
 
+  function exitKiosk(c) { stopCam(); K.mode = 'pin'; K.pin = ''; document.getElementById('kiosk').hidden = true; X.inert(false); c.adminLangRestore(); c.render(); }
+  // Esc starts leaving the kiosk (digits and Backspace are handled in admin.js)
+  document.addEventListener('keydown', (e) => {
+    const el = document.getElementById('kiosk'); if (!el || el.hidden || e.key !== 'Escape' || e.target.closest('input, textarea')) return;
+    e.preventDefault(); const c = X._ctx();
+    if (K.mode === 'owner' || K.mode === 'ownerpw') X.actions.kmode(c, 'pin'); else X.actions.kexit(c);
+  });
+
   /* ---------- kiosk actions (override admin.js) ---------- */
   X.actions.kiosk = (c) => { c.adminLangSave(); document.getElementById('kiosk').hidden = false; X.inert(true); reset(c); };
   X.actions.kexit = (c) => { stopCam(); K.mode = 'owner'; K.pin = ''; draw(c); };
@@ -159,7 +182,7 @@
     if (K.pin.length < need) { draw(c); return; }
     const pin = K.pin; K.pin = '';
     if (K.mode === 'owner') {
-      if (pin === (S.settings.ownerPin || '0000')) { stopCam(); document.getElementById('kiosk').hidden = true; X.inert(false); c.adminLangRestore(); c.render(); }
+      if (pin === (S.settings.ownerPin || '0000')) exitKiosk(c);
       else draw(c, c.t('kWrong'));
       return;
     }
